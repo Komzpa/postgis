@@ -827,7 +827,8 @@ static POINTARRAY* parse_gml_coord(xmlNodePtr xnode, bool *hasz)
 static POINTARRAY* parse_gml_pos(xmlNodePtr xnode, bool *hasz)
 {
 	xmlChar *dimension, *gmlpos;
-	int dim, gml_dim;
+	int dim;
+	volatile int gml_dim;
 	POINTARRAY *dpa;
 	char *pos, *p;
 	bool digit;
@@ -2186,7 +2187,7 @@ lwgeom_from_gml(const char *xml, int xml_size)
 {
 	xmlDocPtr xmldoc;
 	xmlNodePtr xmlroot=NULL;
-	LWGEOM *lwgeom = NULL;
+	LWGEOM *volatile lwgeom = NULL;
 	bool hasz=true;
 	int root_srid=SRID_UNKNOWN;
 

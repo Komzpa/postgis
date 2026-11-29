@@ -80,13 +80,13 @@ RASTER_fromGDALRaster(PG_FUNCTION_ARGS)
 {
 	bytea *bytea_data;
 	uint8_t *data;
-	int data_len = 0;
+	volatile int data_len = 0;
 	VSILFILE *volatile vsifp = NULL;
 	GDALDatasetH volatile hdsSrc = NULL;
-	int32_t srid = -1; /* -1 for NULL */
+	volatile int32_t srid = -1; /* -1 for NULL */
 
 	rt_pgraster *pgraster = NULL;
-	rt_raster raster;
+	rt_raster volatile raster;
 
 	/* NULL if NULL */
 	if (PG_ARGISNULL(0))
