@@ -101,7 +101,7 @@ Datum RASTER_envelope(PG_FUNCTION_ARGS)
 	LWGEOM *geom = NULL;
 	GSERIALIZED* gser = NULL;
 	size_t gser_size;
-	int err = ES_NONE;
+	bool err = true;
 
 	if (PG_ARGISNULL(0))
 		PG_RETURN_NULL();
@@ -124,7 +124,8 @@ Datum RASTER_envelope(PG_FUNCTION_ARGS)
 	rt_raster_destroy(raster);
 	PG_FREE_IF_COPY(pgraster, 0);
 
-	if (err != ES_NONE) {
+	if (!(err))
+	{
 		elog(ERROR, "RASTER_envelope: Could not get raster's envelope");
 		PG_RETURN_NULL();
 	}
@@ -154,7 +155,7 @@ Datum RASTER_convex_hull(PG_FUNCTION_ARGS)
 	LWGEOM *geom = NULL;
 	GSERIALIZED* gser = NULL;
 	size_t gser_size;
-	int err = ES_NONE;
+	bool err = true;
 
 	bool minhull = FALSE;
 
@@ -203,7 +204,8 @@ Datum RASTER_convex_hull(PG_FUNCTION_ARGS)
 	rt_raster_destroy(raster);
 	PG_FREE_IF_COPY(pgraster, 0);
 
-	if (err != ES_NONE) {
+	if (!(err))
+	{
 		elog(ERROR, "RASTER_convex_hull: Could not get raster's convex hull");
 		PG_RETURN_NULL();
 	}
@@ -411,7 +413,7 @@ Datum RASTER_getPixelPolygons(PG_FUNCTION_ARGS)
 		int bounds[4] = {0};
 		int pixcount = 0;
 		double value = 0;
-		int isnodata = 0;
+		bool isnodata = false;
 
 		LWPOLY *poly;
 
@@ -528,8 +530,7 @@ Datum RASTER_getPixelPolygons(PG_FUNCTION_ARGS)
 				isnodata = TRUE;
 
 				if (hasband) {
-					if (rt_band_get_pixel(band, (int)(x - 1), (int)(y - 1), &value, &isnodata) !=
-					    ES_NONE)
+					if (!rt_band_get_pixel(band, (int)(x - 1), (int)(y - 1), &value, &isnodata))
 					{
 
 						for (i = 0; i < pixcount; i++)
@@ -724,7 +725,7 @@ Datum RASTER_getPixelCentroids(PG_FUNCTION_ARGS)
 		int bounds[4] = {0};
 		int pixcount = 0;
 		double value = 0;
-		int isnodata = 0;
+		bool isnodata = false;
 
 		LWPOINT* point = NULL;
 
@@ -843,8 +844,7 @@ Datum RASTER_getPixelCentroids(PG_FUNCTION_ARGS)
 				isnodata = TRUE;
 
 				if (hasband) {
-					if (rt_band_get_pixel(band, (int)(x - 1), (int)(y - 1), &value, &isnodata) !=
-					    ES_NONE)
+					if (!rt_band_get_pixel(band, (int)(x - 1), (int)(y - 1), &value, &isnodata))
 					{
 						/* free already created centroid points */
 						for (i = 0; i < pixcount; i++)
@@ -1024,7 +1024,7 @@ Datum RASTER_getPolygon(PG_FUNCTION_ARGS)
 	rt_raster raster = NULL;
 	int num_bands = 0;
 	int nband = 1;
-	int err;
+	bool err;
 	LWMPOLY *surface = NULL;
 	GSERIALIZED *rtn = NULL;
 
@@ -1064,7 +1064,8 @@ Datum RASTER_getPolygon(PG_FUNCTION_ARGS)
 	rt_raster_destroy(raster);
 	PG_FREE_IF_COPY(pgraster, 0);
 
-	if (err != ES_NONE) {
+	if (!(err))
+	{
 		elog(ERROR, "RASTER_getPolygon: Could not get raster band's surface");
 		PG_RETURN_NULL();
 	}

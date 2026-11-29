@@ -140,7 +140,7 @@ typedef struct raster_loader_config {
 	double nodataval;
 
 	/* skip NODATA value check for bands */
-	int skip_nodataval_check;
+	bool skip_nodataval_check;
 
 	/* endianness of binary output, 0 = XDR, 1 = NDR (default) */
 	int endian;
@@ -178,7 +178,7 @@ typedef struct rasterinfo_t {
 	rt_pixtype *bandtype;
 
 	/* array of hasnodata flags */
-	int *hasnodata;
+	bool *hasnodata;
 	/* array of nodatavals */
 	double *nodataval;
 

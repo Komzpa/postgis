@@ -117,12 +117,12 @@ rt_band_get_summary_stats(
 	uint32_t z = 0;
 	uint32_t offset = 0;
 	uint32_t diff = 0;
-	int rtn;
+	bool rtn;
 	int hasnodata = FALSE;
 	double nodata = 0;
 	double *values = NULL;
 	double value;
-	int isnodata = 0;
+	bool isnodata = false;
 	rt_bandstats stats = NULL;
 
 	uint32_t do_sample = 0;
@@ -282,7 +282,8 @@ rt_band_get_summary_stats(
 
 			rtn = rt_band_get_pixel(band, x, y, &value, &isnodata);
 
-			if (rtn == ES_NONE && (!exclude_nodata_value || (exclude_nodata_value && !isnodata))) {
+			if ((rtn) && (!exclude_nodata_value || (exclude_nodata_value && !isnodata)))
+			{
 
 				/* inc_vals set, collect pixel values */
 				if (inc_vals) values[k] = value;
@@ -328,7 +329,6 @@ rt_band_get_summary_stats(
 					if (value > stats->max)
 						stats->max = value;
 				}
-
 			}
 
 			z++;
@@ -1031,7 +1031,7 @@ rt_band_get_quantiles_stream(
 
 	uint8_t *data = NULL;
 	double value;
-	int isnodata = 0;
+	bool isnodata = false;
 
 	uint32_t a = 0;
 	uint32_t i = 0;
@@ -1049,7 +1049,7 @@ rt_band_get_quantiles_stream(
 	uint32_t sample_size = 0;
 	uint32_t sample_per = 0;
 	uint32_t sample_int = 0;
-	int status;
+	bool status;
 
 	RASTER_DEBUG(3, "starting");
 
@@ -1198,7 +1198,8 @@ rt_band_get_quantiles_stream(
 			status = rt_band_get_pixel(band, x, y, &value, &isnodata);
 
 			j++;
-			if (status == ES_NONE && (!exclude_nodata_value || (exclude_nodata_value && !isnodata))) {
+			if ((status) && (!exclude_nodata_value || (exclude_nodata_value && !isnodata)))
+			{
 
 				/* process each quantile */
 				for (a = 0; a < *qlls_count; a++) {
@@ -1502,7 +1503,6 @@ rt_band_get_quantiles_stream(
 						qll->algeq, qll->quantile, qll->count, qll->tau, qll->sum1, qll->sum2);
 					RASTER_DEBUGF(5, "qll after: (head, tail) = (%p, %p)\n\n", qll->head, qll->tail);
 				}
-
 			}
 			else {
 				RASTER_DEBUGF(5, "skipping value at (x, y) = (%u, %lld)", x, y);
@@ -1622,9 +1622,9 @@ rt_band_get_value_count(
 
 	uint32_t x = 0;
 	uint32_t y = 0;
-	int rtn;
+	bool rtn;
 	double pxlval;
-	int isnodata = 0;
+	bool isnodata = false;
 	double rpxlval;
 	uint32_t total = 0;
 	uint32_t vcnts_count = 0;
@@ -1789,7 +1789,7 @@ rt_band_get_value_count(
 			rtn = rt_band_get_pixel(band, x, y, &pxlval, &isnodata);
 
 			/* error getting value, continue */
-			if (rtn != ES_NONE)
+			if (!(rtn))
 				continue;
 
 			if (!exclude_nodata_value || (exclude_nodata_value && !isnodata)) {

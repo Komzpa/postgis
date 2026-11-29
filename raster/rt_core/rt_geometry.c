@@ -35,8 +35,9 @@
 * rt_raster_perimeter()
 ******************************************************************************/
 
-static rt_errorstate
-_rti_raster_get_band_perimeter(rt_band band, uint16_t *trim) {
+static bool
+_rti_raster_get_band_perimeter(rt_band band, uint16_t *trim)
+{
 	uint16_t width = 0;
 	uint16_t height = 0;
 	int x = 0;
@@ -44,7 +45,7 @@ _rti_raster_get_band_perimeter(rt_band band, uint16_t *trim) {
 	int offset = 0;
 	int done[4] = {0};
 	double value = 0;
-	int nodata = 0;
+	bool nodata = false;
 
 	assert(band != NULL);
 	assert(band->raster != NULL);
@@ -60,9 +61,10 @@ _rti_raster_get_band_perimeter(rt_band band, uint16_t *trim) {
 		for (offset = 0; offset < 3; offset++) {
 			/* every third pixel */
 			for (x = offset; x < width; x += 3) {
-				if (rt_band_get_pixel(band, x, y, &value, &nodata) != ES_NONE) {
+				if (!rt_band_get_pixel(band, x, y, &value, &nodata))
+				{
 					rterror("_rti_raster_get_band_perimeter: Could not get band pixel");
-					return ES_ERROR;
+					return false;
 				}
 
 				RASTER_DEBUGF(4, "top (x, y, value, nodata) = (%d, %d, %f, %d)", x, y, value, nodata);
@@ -86,9 +88,10 @@ _rti_raster_get_band_perimeter(rt_band band, uint16_t *trim) {
 		for (offset = 0; offset < 3; offset++) {
 			/* every third pixel */
 			for (y = offset; y < height; y += 3) {
-				if (rt_band_get_pixel(band, x, y, &value, &nodata) != ES_NONE) {
+				if (!rt_band_get_pixel(band, x, y, &value, &nodata))
+				{
 					rterror("_rti_raster_get_band_perimeter: Could not get band pixel");
-					return ES_ERROR;
+					return false;
 				}
 
 				RASTER_DEBUGF(4, "right (x, y, value, nodata) = (%d, %d, %f, %d)", x, y, value, nodata);
@@ -112,9 +115,10 @@ _rti_raster_get_band_perimeter(rt_band band, uint16_t *trim) {
 		for (offset = 0; offset < 3; offset++) {
 			/* every third pixel */
 			for (x = offset; x < width; x += 3) {
-				if (rt_band_get_pixel(band, x, y, &value, &nodata) != ES_NONE) {
+				if (!rt_band_get_pixel(band, x, y, &value, &nodata))
+				{
 					rterror("_rti_raster_get_band_perimeter: Could not get band pixel");
-					return ES_ERROR;
+					return false;
 				}
 
 				RASTER_DEBUGF(4, "bottom (x, y, value, nodata) = (%d, %d, %f, %d)", x, y, value, nodata);
@@ -138,9 +142,10 @@ _rti_raster_get_band_perimeter(rt_band band, uint16_t *trim) {
 		for (offset = 0; offset < 3; offset++) {
 			/* every third pixel */
 			for (y = offset; y < height; y += 3) {
-				if (rt_band_get_pixel(band, x, y, &value, &nodata) != ES_NONE) {
+				if (!rt_band_get_pixel(band, x, y, &value, &nodata))
+				{
 					rterror("_rti_raster_get_band_perimeter: Could not get band pixel");
-					return ES_ERROR;
+					return false;
 				}
 
 				RASTER_DEBUGF(4, "left (x, , value, nodata) = (%d, %d, %f, %d)", x, y, value, nodata);
@@ -162,7 +167,7 @@ _rti_raster_get_band_perimeter(rt_band band, uint16_t *trim) {
 	RASTER_DEBUGF(4, "trim = (%d, %d, %d, %d)",
 		trim[0], trim[1], trim[2], trim[3]);
 
-	return ES_NONE;
+	return true;
 }
 
 /**
@@ -177,12 +182,11 @@ _rti_raster_get_band_perimeter(rt_band band, uint16_t *trim) {
  * value less than zero means all bands
  * @param **perimeter : pointer to perimeter
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_get_perimeter(
-	rt_raster raster, int nband,
-	LWGEOM **perimeter
-) {
+bool
+rt_raster_get_perimeter(rt_raster raster, int nband, LWGEOM **perimeter)
+{
 	rt_band band = NULL;
 	int numband = 0;
 	uint16_t *_nband = NULL;
@@ -205,7 +209,7 @@ rt_errorstate rt_raster_get_perimeter(
 
 	/* empty raster, no perimeter */
 	if (rt_raster_is_empty(raster))
-		return ES_NONE;
+		return true;
 
 	/* raster metadata */
 	srid = rt_raster_get_srid(raster);
@@ -218,7 +222,7 @@ rt_errorstate rt_raster_get_perimeter(
 	if (nband >= 0) {
 		if (nband >= numband) {
 			rterror("rt_raster_get_boundary: Band %d not found for raster", nband);
-			return ES_ERROR;
+			return false;
 		}
 
 		numband = 1;
@@ -231,7 +235,7 @@ rt_errorstate rt_raster_get_perimeter(
 	_nband = rtalloc(sizeof(uint16_t) * numband);
 	if (_nband == NULL) {
 		rterror("rt_raster_get_boundary: Could not allocate memory for band indices");
-		return ES_ERROR;
+		return false;
 	}
 
 	if (nband < 0) {
@@ -246,17 +250,18 @@ rt_errorstate rt_raster_get_perimeter(
 		if (band == NULL) {
 			rterror("rt_raster_get_boundary: Could not get band at index %d", _nband[i]);
 			rtdealloc(_nband);
-			return ES_ERROR;
+			return false;
 		}
 
 		/* band is nodata */
 		if (rt_band_get_isnodata_flag(band) != 0)
 			continue;
 
-		if (_rti_raster_get_band_perimeter(band, trim) != ES_NONE) {
+		if (!(_rti_raster_get_band_perimeter(band, trim)))
+		{
 			rterror("rt_raster_get_boundary: Could not get band perimeter");
 			rtdealloc(_nband);
-			return ES_ERROR;
+			return false;
 		}
 
 		for (j = 0; j < 4; j++) {
@@ -273,7 +278,7 @@ rt_errorstate rt_raster_get_perimeter(
 	/* check isset, just need to check one element */
 	if (!isset[0]) {
 		/* return NULL as bands are empty */
-		return ES_NONE;
+		return true;
 	}
 
 	RASTER_DEBUGF(4, "trim = (%d, %d, %d, %d)",
@@ -283,12 +288,12 @@ rt_errorstate rt_raster_get_perimeter(
 	rings = (POINTARRAY **) rtalloc(sizeof (POINTARRAY*));
 	if (!rings) {
 		rterror("rt_raster_get_perimeter: Could not allocate memory for polygon ring");
-		return ES_ERROR;
+		return false;
 	}
 	rings[0] = ptarray_construct(0, 0, 5);
 	if (!rings[0]) {
 		rterror("rt_raster_get_perimeter: Could not construct point array");
-		return ES_ERROR;
+		return false;
 	}
 	pts = rings[0];
 
@@ -332,7 +337,7 @@ rt_errorstate rt_raster_get_perimeter(
 	poly = lwpoly_construct(srid, 0, 1, rings);
 	*perimeter = lwpoly_as_lwgeom(poly);
 
-	return ES_NONE;
+	return true;
 }
 
 /******************************************************************************
@@ -350,9 +355,11 @@ rt_errorstate rt_raster_get_perimeter(
  * @param *surface : raster as a surface (multipolygon).
  *   if all pixels are NODATA, NULL is set
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) {
+bool
+rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface)
+{
 	rt_band band = NULL;
 	LWGEOM *mpoly = NULL;
 	LWGEOM *tmp = NULL;
@@ -373,7 +380,7 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 
 	/* raster is empty, surface = NULL */
 	if (rt_raster_is_empty(raster))
-		return ES_NONE;
+		return true;
 
 	/* if nband < 0, return the convex hull as a multipolygon */
 	if (nband < 0) {
@@ -383,9 +390,10 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 			hence the deep clone of the output geometry for returning
 			is the only way to guarantee the memory isn't shared
 		*/
-		if (rt_raster_get_convex_hull(raster, &tmp) != ES_NONE) {
+		if (!rt_raster_get_convex_hull(raster, &tmp))
+		{
 			rterror("rt_raster_surface: Could not get convex hull of raster");
-			return ES_ERROR;
+			return false;
 		}
 		mpoly = lwgeom_as_multi(tmp);
 		clone = lwgeom_clone_deep(mpoly);
@@ -393,19 +401,19 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 		lwgeom_free(mpoly);
 
 		*surface = lwgeom_as_lwmpoly(clone);
-		return ES_NONE;
+		return true;
 	}
 	/* check that nband is valid */
 	else if (nband >= rt_raster_get_num_bands(raster)) {
 		rterror("rt_raster_surface: The band index %d is invalid", nband);
-		return ES_ERROR;
+		return false;
 	}
 
 	/* get band */
 	band = rt_raster_get_band(raster, nband);
 	if (band == NULL) {
 		rterror("rt_raster_surface: Error getting band %d from raster", nband);
-		return ES_ERROR;
+		return false;
 	}
 
 	/* band does not have a NODATA flag, return convex hull */
@@ -416,9 +424,10 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 			hence the deep clone of the output geometry for returning
 			is the only way to guarantee the memory isn't shared
 		*/
-		if (rt_raster_get_convex_hull(raster, &tmp) != ES_NONE) {
+		if (!rt_raster_get_convex_hull(raster, &tmp))
+		{
 			rterror("rt_raster_surface: Could not get convex hull of raster");
-			return ES_ERROR;
+			return false;
 		}
 		mpoly = lwgeom_as_multi(tmp);
 		clone = lwgeom_clone_deep(mpoly);
@@ -426,12 +435,12 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 		lwgeom_free(mpoly);
 
 		*surface = lwgeom_as_lwmpoly(clone);
-		return ES_NONE;
+		return true;
 	}
 	/* band is NODATA, return NULL */
 	else if (rt_band_get_isnodata_flag(band)) {
 		RASTER_DEBUG(3, "Band is NODATA.  Returning NULL");
-		return ES_NONE;
+		return true;
 	}
 
 	/* use gdal polygonize */
@@ -440,7 +449,7 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 	if (gvcount < 1) {
 		RASTER_DEBUG(3, "All pixels of band are NODATA.  Returning NULL");
 		if (gv != NULL) rtdealloc(gv);
-		return ES_NONE;
+		return true;
 	}
 	/* more than 1 polygon */
 	else if (gvcount > 1) {
@@ -451,7 +460,7 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 			rterror("rt_raster_surface: Could not allocate memory for pixel polygons as GEOSGeometry");
 			for (i = 0; i < gvcount; i++) lwpoly_free(gv[i].geom);
 			rtdealloc(gv);
-			return ES_ERROR;
+			return false;
 		}
 		for (i = 0; i < gvcount; i++) {
 			if (gv[i].geom == NULL) {
@@ -460,7 +469,7 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 				rtdealloc(gv);
 				rtdealloc(geoms);
 				rterror("rt_raster_surface: Could not convert pixel polygon to LWGEOM");
-				return ES_ERROR;
+				return false;
 			}
 #if POSTGIS_DEBUG_LEVEL > 3
 			{
@@ -484,7 +493,7 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 			for (i = 0; i < geomscount; i++)
 				GEOSGeom_destroy(geoms[i]);
 			rtdealloc(geoms);
-			return ES_ERROR;
+			return false;
 		}
 
 		/* run the union */
@@ -495,7 +504,7 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 
 		if (gunion == NULL) {
 			rterror("rt_raster_surface: Could not union the pixel polygons using GEOSUnaryUnion()");
-			return ES_ERROR;
+			return false;
 		}
 
 		/* convert union result from GEOSGeometry to LWGEOM */
@@ -503,7 +512,7 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 		if (mpoly == NULL) {
 			rterror("rt_raster_surface: Could not convert union result from GEOS");
 			GEOSGeom_destroy(gunion);
-			return ES_ERROR;
+			return false;
 		}
 		/*
 			is geometry valid?
@@ -534,7 +543,7 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 		rtdealloc(gv);
 		if (mpoly == NULL) {
 			rterror("rt_raster_surface: Could not convert polygonized pixel geometry");
-			return ES_ERROR;
+			return false;
 		}
 #if POSTGIS_DEBUG_LEVEL > 3
 			{
@@ -597,9 +606,9 @@ rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface) 
 	if (*surface == NULL) {
 		lwgeom_free(mpoly);
 		rterror("rt_raster_surface: Could not convert surface geometry to multipolygon");
-		return ES_ERROR;
+		return false;
 	}
-	return ES_NONE;
+	return true;
 }
 
 /******************************************************************************
@@ -716,10 +725,11 @@ rt_raster_pixel_as_centroid_point(rt_raster rast, int x, int y)
  * @param raster : the raster to get info from
  * @param **env : pointer to envelope
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate
-rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env) {
+bool
+rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env)
+{
 	double gt[6] = {0.0};
 	int32_t srid = SRID_UNKNOWN;
 
@@ -731,7 +741,7 @@ rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env) {
 
 	/* raster is NULL, envelope is NULL */
 	if (raster == NULL)
-		return ES_NONE;
+		return true;
 
 	/* raster metadata */
 	srid = rt_raster_get_srid(raster);
@@ -763,14 +773,11 @@ rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env) {
 			ptarray_append_point(pts, &p4d, LW_TRUE);
 
 			/* second point of line */
-			if (rt_raster_cell_to_geopoint(
-				raster,
-				rt_raster_get_width(raster), rt_raster_get_height(raster),
-				&p4d.x, &p4d.y,
-				gt
-			) != ES_NONE) {
+			if (!rt_raster_cell_to_geopoint(
+				raster, rt_raster_get_width(raster), rt_raster_get_height(raster), &p4d.x, &p4d.y, gt))
+			{
 				rterror("rt_raster_get_envelope: Could not get second point for linestring");
-				return ES_ERROR;
+				return false;
 			}
 			ptarray_append_point(pts, &p4d, LW_TRUE);
 			line = lwline_construct(srid, NULL, pts);
@@ -778,11 +785,11 @@ rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env) {
 			*env = lwline_as_lwgeom(line);
 		}
 
-		return ES_NONE;
+		return true;
 	}
 	else {
 		rt_envelope rtenv;
-		int err = ES_NONE;
+		bool err = true;
 		POINTARRAY **rings = NULL;
 		LWPOLY* poly = NULL;
 
@@ -790,17 +797,18 @@ rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env) {
 		rings = (POINTARRAY **) rtalloc(sizeof (POINTARRAY*));
 		if (!rings) {
 			rterror("rt_raster_get_envelope_geom: Could not allocate memory for polygon ring");
-			return ES_ERROR;
+			return false;
 		}
 		rings[0] = ptarray_construct(0, 0, 5);
 		if (!rings[0]) {
 			rterror("rt_raster_get_envelope_geom: Could not construct point array");
-			return ES_ERROR;
+			return false;
 		}
 		pts = rings[0];
 
 		err = rt_raster_get_envelope(raster, &rtenv);
-		if (err != ES_NONE) {
+		if (!(err))
+		{
 			rterror("rt_raster_get_envelope_geom: Could not get raster envelope");
 			return err;
 		}
@@ -832,7 +840,7 @@ rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env) {
 		*env = lwpoly_as_lwgeom(poly);
 	}
 
-	return ES_NONE;
+	return true;
 }
 
 /******************************************************************************
@@ -849,10 +857,11 @@ rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env) {
  * @param raster : the raster to get info from
  * @param **hull : pointer to convex hull
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate
-rt_raster_get_convex_hull(rt_raster raster, LWGEOM **hull) {
+bool
+rt_raster_get_convex_hull(rt_raster raster, LWGEOM **hull)
+{
 	double gt[6] = {0.0};
 	int32_t srid = SRID_UNKNOWN;
 
@@ -864,7 +873,7 @@ rt_raster_get_convex_hull(rt_raster raster, LWGEOM **hull) {
 
 	/* raster is NULL, convex hull is NULL */
 	if (raster == NULL)
-		return ES_NONE;
+		return true;
 
 	/* raster metadata */
 	srid = rt_raster_get_srid(raster);
@@ -891,14 +900,11 @@ rt_raster_get_convex_hull(rt_raster raster, LWGEOM **hull) {
 			ptarray_append_point(pts, &p4d, LW_TRUE);
 
 			/* second point of line */
-			if (rt_raster_cell_to_geopoint(
-				raster,
-				rt_raster_get_width(raster), rt_raster_get_height(raster),
-				&p4d.x, &p4d.y,
-				gt
-			) != ES_NONE) {
+			if (!rt_raster_cell_to_geopoint(
+				raster, rt_raster_get_width(raster), rt_raster_get_height(raster), &p4d.x, &p4d.y, gt))
+			{
 				rterror("rt_raster_get_convex_hull: Could not get second point for linestring");
-				return ES_ERROR;
+				return false;
 			}
 			ptarray_append_point(pts, &p4d, LW_TRUE);
 			line = lwline_construct(srid, NULL, pts);
@@ -906,7 +912,7 @@ rt_raster_get_convex_hull(rt_raster raster, LWGEOM **hull) {
 			*hull = lwline_as_lwgeom(line);
 		}
 
-		return ES_NONE;
+		return true;
 	}
 	else {
 		POINTARRAY **rings = NULL;
@@ -916,14 +922,14 @@ rt_raster_get_convex_hull(rt_raster raster, LWGEOM **hull) {
 		rings = (POINTARRAY **) rtalloc(sizeof (POINTARRAY*));
 		if (!rings) {
 			rterror("rt_raster_get_convex_hull: Could not allocate memory for polygon ring");
-			return ES_ERROR;
+			return false;
 		}
 		rings[0] = ptarray_construct(0, 0, 5);
 		/* TODO: handle error on ptarray construction */
 		/* XXX jorgearevalo: the error conditions aren't managed in ptarray_construct */
 		if (!rings[0]) {
 			rterror("rt_raster_get_convex_hull: Could not construct point array");
-			return ES_ERROR;
+			return false;
 		}
 		pts = rings[0];
 
@@ -964,7 +970,7 @@ rt_raster_get_convex_hull(rt_raster raster, LWGEOM **hull) {
 		*hull = lwpoly_as_lwgeom(poly);
 	}
 
-	return ES_NONE;
+	return true;
 }
 
 /******************************************************************************

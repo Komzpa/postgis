@@ -114,143 +114,143 @@ static void test_pixtype_get_min_value(void) {
 }
 
 static void test_pixtype_compare_clamped_values(void) {
-	int isequal = 0;
+	bool isequal = 0;
 
 	/* 1BB */
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_1BB, 0, 0, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_1BB, 0, 0, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_1BB, 0, 1, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_1BB, 0, 1, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_1BB, 1, 0, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_1BB, 1, 0, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_1BB, 1, 1, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_1BB, 1, 1, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_1BB, 0, 2, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_1BB, 0, 2, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_1BB, 0, -9999, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_1BB, 0, -9999, &isequal));
 	CU_ASSERT(isequal);
 
 	/* 2BUI */
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_2BUI, 0, 0, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_2BUI, 0, 0, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_2BUI, 0, 1, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_2BUI, 0, 1, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_2BUI, 0, 3, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_2BUI, 0, 3, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_2BUI, 1, 1, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_2BUI, 1, 1, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_2BUI, 3, 2, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_2BUI, 3, 2, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_2BUI, 4, 0, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_2BUI, 4, 0, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_2BUI, -1, 0, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_2BUI, -1, 0, &isequal));
 	CU_ASSERT(isequal);
 
 	/* 4BUI */
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_4BUI, 10, 10, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_4BUI, 10, 10, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_4BUI, 10, 1, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_4BUI, 10, 1, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_4BUI, 0, 15, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_4BUI, 0, 15, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_4BUI, 15, 15, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_4BUI, 15, 15, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_4BUI, 0, 16, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_4BUI, 0, 16, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_4BUI, 16, 15, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_4BUI, 16, 15, &isequal));
 	CU_ASSERT(isequal);
 
 	/* 8BUI */
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BUI, 155, 155, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BUI, 155, 155, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BUI, 155, 255, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BUI, 155, 255, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BUI, 0, 155, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BUI, 0, 155, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BUI, -1, -1, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BUI, -1, -1, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BUI, 0, -1, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BUI, 0, -1, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BUI, 256, 255, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BUI, 256, 255, &isequal));
 	CU_ASSERT(isequal);
 
 	/* 8BSI */
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BSI, 120, 120, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BSI, 120, 120, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BSI, -120, 120, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BSI, -120, 120, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BSI, -10, -10, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BSI, -10, -10, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BSI, -128, -128, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BSI, -128, -128, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BSI, -128, 128, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BSI, -128, 128, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BSI, -129, -128, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BSI, -129, -128, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_8BSI, 129, 128, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_8BSI, 129, 128, &isequal));
 	CU_ASSERT(isequal);
 
 	/* 16BUI */
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BUI, 65535, 65535, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BUI, 65535, 65535, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BUI, 0, 0, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BUI, 0, 0, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BUI, 12345, 12344, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BUI, 12345, 12344, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BUI, 0, 65535, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BUI, 0, 65535, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BUI, 65536, -1, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BUI, 65536, -1, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BUI, -9999, 0, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BUI, -9999, 0, &isequal));
 	CU_ASSERT(isequal);
 
 	/* 16BSI */
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BSI, -32000, -32000, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BSI, -32000, -32000, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BSI, -32767, -32767, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BSI, -32767, -32767, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BSI, 32767, 32768, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BSI, 32767, 32768, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BSI, 32766, 32768, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BSI, 32766, 32768, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BSI, 0, -32768, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BSI, 0, -32768, &isequal));
 	CU_ASSERT(!isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BSI, 32767, -32767, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BSI, 32767, -32767, &isequal));
 	CU_ASSERT(!isequal);
 
 	/* 16BF */
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BF, 1.5, 1.5, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BF, 1.5, 1.5, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BF, 70000.0, 65504.0, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BF, 70000.0, 65504.0, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_16BF, -70000.0, 0.0, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_16BF, -70000.0, 0.0, &isequal));
 	CU_ASSERT(!isequal);
 
 	/* 32BUI */
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_32BUI, 4294967295UL, 4294967295UL, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_32BUI, 4294967295UL, 4294967295UL, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_32BUI, 4294967296ULL, 4294967295UL, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_32BUI, 4294967296ULL, 4294967295UL, &isequal));
 	CU_ASSERT(isequal);
 
 	/* 32BSI */
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_32BSI, 2147483647, 2147483647, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_32BSI, 2147483647, 2147483647, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_32BSI, 2147483648UL, 2147483647, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_32BSI, 2147483648UL, 2147483647, &isequal));
 	CU_ASSERT(isequal);
 
 	/* 32BF */
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_32BF, 65535.5, 65535.5, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_32BF, 65535.5, 65535.5, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_32BF, 0.0060000000521540, 0.0060000000521540, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_32BF, 0.0060000000521540, 0.0060000000521540, &isequal));
 	CU_ASSERT(isequal);
 
 	/* 64BF */
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_64BF, 65535.5, 65535.5, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_64BF, 65535.5, 65535.5, &isequal));
 	CU_ASSERT(isequal);
-	CU_ASSERT_EQUAL(rt_pixtype_compare_clamped_values(PT_64BF, 0.0060000000521540, 0.0060000000521540, &isequal), ES_NONE);
+	CU_ASSERT_TRUE(rt_pixtype_compare_clamped_values(PT_64BF, 0.0060000000521540, 0.0060000000521540, &isequal));
 	CU_ASSERT(isequal);
 
-	CU_ASSERT_NOT_EQUAL(rt_pixtype_compare_clamped_values(PT_END, 1, 1, &isequal), ES_NONE);
+	CU_ASSERT_FALSE(rt_pixtype_compare_clamped_values(PT_END, 1, 1, &isequal));
 }
 
 /* register tests */

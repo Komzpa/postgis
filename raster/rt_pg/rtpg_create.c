@@ -659,8 +659,8 @@ RASTER_addBandOutDB(PG_FUNCTION_ARGS)
 
 	double ogt[6] = {0.};
 	rt_raster _rast = NULL;
-	int aligned = 0;
-	int err = 0;
+	bool aligned = false;
+	bool err = true;
 
 	/* destination raster */
 	if (!PG_ARGISNULL(0))
@@ -879,7 +879,7 @@ RASTER_addBandOutDB(PG_FUNCTION_ARGS)
 		}
 		rt_raster_set_geotransform_matrix(raster, ogt);
 
-		if (rt_util_gdal_sr_auth_info(hdsOut, &authname, &authcode) == ES_NONE)
+		if ((rt_util_gdal_sr_auth_info(hdsOut, &authname, &authcode)))
 		{
 			if (authname != NULL && strcmp(authname, "EPSG") == 0 && authcode != NULL)
 			{
@@ -908,7 +908,7 @@ RASTER_addBandOutDB(PG_FUNCTION_ARGS)
 	err = rt_raster_same_alignment(raster, _rast, &aligned, NULL);
 	rt_raster_destroy(_rast);
 
-	if (err != ES_NONE)
+	if (!(err))
 	{
 		GDALClose(hdsOut);
 		if (raster != NULL)
@@ -916,7 +916,7 @@ RASTER_addBandOutDB(PG_FUNCTION_ARGS)
 		if (pgraster != NULL)
 			PG_FREE_IF_COPY(pgraster, 0);
 		elog(ERROR, "RASTER_addBandOutDB: Cannot test alignment of out-db file");
-		return ES_ERROR;
+		return false;
 	}
 	else if (!aligned)
 		elog(WARNING,
@@ -1452,7 +1452,7 @@ RASTER_tile(PG_FUNCTION_ARGS)
 		rt_raster_set_srid(tile, arg2->raster.srid);
 
 		/* upper-left of tile in spatial coordinates */
-		if (rt_raster_cell_to_geopoint(arg2->raster.raster, rx, ry, &ulx, &uly, arg2->raster.gt) != ES_NONE)
+		if (!rt_raster_cell_to_geopoint(arg2->raster.raster, rx, ry, &ulx, &uly, arg2->raster.gt))
 		{
 			rt_raster_destroy(tile);
 			rt_raster_destroy(arg2->raster.raster);
@@ -1545,7 +1545,7 @@ RASTER_tile(PG_FUNCTION_ARGS)
 					}
 
 					POSTGIS_RT_DEBUGF(4, "getting pixel line %d, %d for %d pixels", rx, k, len);
-					if (rt_band_get_pixel_line(_band, rx, k, len, &vals, &nvals) != ES_NONE)
+					if (!rt_band_get_pixel_line(_band, rx, k, len, &vals, &nvals))
 					{
 						rt_raster_destroy(tile);
 						rt_raster_destroy(arg2->raster.raster);
@@ -1555,7 +1555,7 @@ RASTER_tile(PG_FUNCTION_ARGS)
 						SRF_RETURN_DONE(funcctx);
 					}
 
-					if (nvals && rt_band_set_pixel_line(band, 0, j, vals, nvals) != ES_NONE)
+					if (nvals && !rt_band_set_pixel_line(band, 0, j, vals, nvals))
 					{
 						rt_raster_destroy(tile);
 						rt_raster_destroy(arg2->raster.raster);

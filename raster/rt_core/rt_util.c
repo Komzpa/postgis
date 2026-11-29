@@ -31,40 +31,40 @@
 #include "librtcore_internal.h"
 #include "optionlist.h"
 
-int
+bool
 rt_util_size_mul(size_t left, size_t right, size_t *result)
 {
 	if (left != 0 && right > SIZE_MAX / left)
-		return 0;
+		return false;
 	*result = left * right;
-	return 1;
+	return true;
 }
 
-int
+bool
 rt_util_size_add(size_t *size, size_t add, size_t limit)
 {
 	if (*size > limit || add > limit - *size)
-		return 0;
+		return false;
 	*size += add;
-	return 1;
+	return true;
 }
 
-int
+bool
 rt_band_data_size(const char *caller, uint16_t width, uint16_t height, int pixbytes, size_t limit, size_t *size)
 {
 	size_t bytes;
 
 	/* The pixel type lookup has already reported this error. */
 	if (pixbytes < 1)
-		return 0;
+		return false;
 	if (!rt_util_size_mul(width, height, &bytes) ||
 	    !rt_util_size_mul(bytes, rt_util_size_from_signed(pixbytes), &bytes) || bytes > limit)
 	{
 		rterror("%s: Raster dimensions are too large for band data", caller);
-		return 0;
+		return false;
 	}
 	*size = bytes;
-	return 1;
+	return true;
 }
 
 uint8_t
@@ -431,9 +431,9 @@ rt_util_gdal_supported_sr(const char *srs)
  * @param authcode: code assigned by authority organization. calling function
  * is expected to free the memory allocated for value
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate
+bool
 rt_util_gdal_sr_auth_info(GDALDatasetH hds, char **authname, char **authcode)
 {
 	const char *srs = NULL;
@@ -470,7 +470,7 @@ rt_util_gdal_sr_auth_info(GDALDatasetH hds, char **authname, char **authcode)
 					if (*authcode != NULL)
 						rtdealloc(*authcode);
 					OSRDestroySpatialReference(hSRS);
-					return ES_ERROR;
+					return false;
 				}
 
 				strncpy(*authname, pszAuthorityName, authorityName_len);
@@ -481,7 +481,7 @@ rt_util_gdal_sr_auth_info(GDALDatasetH hds, char **authname, char **authcode)
 		OSRDestroySpatialReference(hSRS);
 	}
 
-	return ES_NONE;
+	return true;
 }
 
 /*
@@ -843,7 +843,7 @@ rt_util_same_geotransform_matrix(double *gt1, double *gt2)
 }
 
 /* coordinates in RGB and HSV are floating point values between 0 and 1 */
-rt_errorstate
+bool
 rt_util_rgb_to_hsv(double rgb[3], double hsv[3])
 {
 	int i;
@@ -896,11 +896,11 @@ rt_util_rgb_to_hsv(double rgb[3], double hsv[3])
 	hsv[1] = s;
 	hsv[2] = v;
 
-	return ES_NONE;
+	return true;
 }
 
 /* coordinates in RGB and HSV are floating point values between 0 and 1 */
-rt_errorstate
+bool
 rt_util_hsv_to_rgb(double hsv[3], double rgb[3])
 {
 	double r = 0;
@@ -968,7 +968,7 @@ rt_util_hsv_to_rgb(double hsv[3], double rgb[3])
 	rgb[1] = g;
 	rgb[2] = b;
 
-	return ES_NONE;
+	return true;
 }
 
 int

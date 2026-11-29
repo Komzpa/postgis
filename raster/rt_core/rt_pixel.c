@@ -209,13 +209,11 @@ rt_pixtype_get_min_value(rt_pixtype pixtype) {
  * @param refval : reference value to be compared with
  * @param isequal : non-zero if clamped values are equal, 0 otherwise
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate rt_pixtype_compare_clamped_values(
-	rt_pixtype pixtype,
-	double val, double refval,
-	int *isequal
-) {
+bool
+rt_pixtype_compare_clamped_values(rt_pixtype pixtype, double val, double refval, bool *isequal)
+{
 	assert(isequal != NULL);
 	*isequal = 0;
 
@@ -270,10 +268,10 @@ rt_errorstate rt_pixtype_compare_clamped_values(
 			break;
 		default:
 			rterror("rt_pixtype_compare_clamped_values: Unknown pixeltype %d", pixtype);
-			return ES_ERROR;
+			return false;
 	}
 
-	return ES_NONE;
+	return true;
 }
 
 /******************************************************************************
@@ -299,21 +297,26 @@ rt_errorstate rt_pixtype_compare_clamped_values(
  * @param dimx : size of value and nodata along the X axis
  * @param dimy : size of value and nodata along the Y axis
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate rt_pixel_set_to_array(
-	rt_pixel npixel, uint32_t count, rt_mask mask,
-	int x, int y,
-	uint16_t distancex, uint16_t distancey,
-	double ***value,
-	int ***nodata,
-	int *dimx, int *dimy
-) {
+bool
+rt_pixel_set_to_array(rt_pixel npixel,
+		      uint32_t count,
+		      rt_mask mask,
+		      int x,
+		      int y,
+		      uint16_t distancex,
+		      uint16_t distancey,
+		      double ***value,
+		      bool ***nodata,
+		      int *dimx,
+		      int *dimy)
+{
 	uint32_t i;
 	uint32_t j;
 	uint32_t dim[2] = {0};
 	double **values = NULL;
-	int **nodatas = NULL;
+	bool **nodatas = NULL;
 	int zero[2] = {0};
 	int _x;
 	int _y;
@@ -331,29 +334,29 @@ rt_errorstate rt_pixel_set_to_array(
 	if (mask != NULL) {
 	  if (dim[0] != mask->dimx || dim[1] != mask->dimy) {
 	    rterror("rt_pixel_set_array: mask dimensions %d x %d do not match given dims %d x %d", mask->dimx, mask->dimy,  dim[0],  dim[1]);
-	    return ES_ERROR;
+	    return false;
 	  }
 
 	  if (mask->values == NULL || mask->nodata == NULL) {
 	    rterror("rt_pixel_set_array: Invalid mask");
-	    return ES_ERROR;
+	    return false;
 	  }
 
 	}
 
 	/* establish 2D arrays (Y axis) */
 	values = rtalloc(sizeof(double *) * dim[1]);
-	nodatas = rtalloc(sizeof(int *) * dim[1]);
+	nodatas = rtalloc(sizeof(*nodatas) * dim[1]);
 
 	if (values == NULL || nodatas == NULL) {
 		rterror("rt_pixel_set_to_array: Could not allocate memory for 2D array");
-		return ES_ERROR;
+		return false;
 	}
 
 	/* initialize X axis */
 	for (i = 0; i < dim[1]; i++) {
 		values[i] = rtalloc(sizeof(double) * dim[0]);
-		nodatas[i] = rtalloc(sizeof(int) * dim[0]);
+		nodatas[i] = rtalloc(sizeof(*nodatas[i]) * dim[0]);
 
 		if (values[i] == NULL || nodatas[i] == NULL) {
 			rterror("rt_pixel_set_to_array: Could not allocate memory for dimension of 2D array");
@@ -375,7 +378,7 @@ rt_errorstate rt_pixel_set_to_array(
 			rtdealloc(values);
 			rtdealloc(nodatas);
 
-			return ES_ERROR;
+			return false;
 		}
 
 		/* set values to 0 */
@@ -447,5 +450,5 @@ rt_errorstate rt_pixel_set_to_array(
 	if (dimy != NULL)
 		*dimy = dim[1];
 
-	return ES_NONE;
+	return true;
 }

@@ -176,13 +176,6 @@ typedef struct {
  * Enum definitions
  */
 
-/* function return error states */
-typedef enum
-{
-	ES_NONE = 0, /* no error */
-	ES_ERROR = 1 /* generic error */
-} rt_errorstate;
-
 /* Pixel types */
 typedef enum
 {
@@ -374,9 +367,9 @@ double rt_pixtype_get_min_value(rt_pixtype pixtype);
  * @param refval : reference value to be compared with
  * @param isequal : non-zero if clamped values are equal, 0 otherwise
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate rt_pixtype_compare_clamped_values(rt_pixtype pixtype, double val, double refval, int *isequal);
+bool rt_pixtype_compare_clamped_values(rt_pixtype pixtype, double val, double refval, bool *isequal);
 
 /*- rt_pixel ----------------------------------------------------------*/
 
@@ -399,19 +392,19 @@ rt_errorstate rt_pixtype_compare_clamped_values(rt_pixtype pixtype, double val, 
  * @param dimx : size of value and nodata along the X axis
  * @param dimy : size of value and nodata along the Y axis
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate rt_pixel_set_to_array(rt_pixel npixel,
-				    uint32_t count,
-				    rt_mask mask,
-				    int x,
-				    int y,
-				    uint16_t distancex,
-				    uint16_t distancey,
-				    double ***value,
-				    int ***nodata,
-				    int *dimx,
-				    int *dimy);
+bool rt_pixel_set_to_array(rt_pixel npixel,
+			   uint32_t count,
+			   rt_mask mask,
+			   int x,
+			   int y,
+			   uint16_t distancex,
+			   uint16_t distancey,
+			   double ***value,
+			   bool ***nodata,
+			   int *dimx,
+			   int *dimy);
 
 /*- rt_band ----------------------------------------------------------*/
 
@@ -564,9 +557,9 @@ uint64_t rt_band_get_file_timestamp(rt_band band);
  * @param band : the band
  * @param bandnum : external band number (0-based)
  *
- * @return ES_NONE or ES_ERROR if band is NOT out-db
+ * @return true or false if band is NOT out-db
  */
-rt_errorstate rt_band_get_ext_band_num(rt_band band, uint8_t *bandnum);
+bool rt_band_get_ext_band_num(rt_band band, uint8_t *bandnum);
 
 /**
  * Return pixeltype of this band
@@ -625,9 +618,9 @@ void *rt_band_get_data(rt_band band);
  *
  * @param band : the band who's data to get
  *
- * @return ES_NONE if success, ES_ERROR if failure
+ * @return true if success, false if failure
  */
-rt_errorstate rt_band_load_offline_data(rt_band band);
+bool rt_band_load_offline_data(rt_band band);
 
 /**
  * Destroy a raster band
@@ -643,7 +636,7 @@ void rt_band_destroy(rt_band band);
  *
  * @return the hasnodata flag.
  */
-int rt_band_get_hasnodata_flag(rt_band band);
+bool rt_band_get_hasnodata_flag(rt_band band);
 
 /**
  * Set hasnodata flag value
@@ -658,9 +651,9 @@ void rt_band_set_hasnodata_flag(rt_band band, int flag);
  * @param band : the band on which to set the isnodata flag
  * @param flag : the new isnodata flag value. Must be 1 or 0
  *
- * @return ES_NONE or ES_ERROR
+ * @return true or false
  */
-rt_errorstate rt_band_set_isnodata_flag(rt_band band, int flag);
+bool rt_band_set_isnodata_flag(rt_band band, int flag);
 
 /**
  * Get isnodata flag value
@@ -669,7 +662,7 @@ rt_errorstate rt_band_set_isnodata_flag(rt_band band, int flag);
  *
  * @return the hasnodata flag.
  */
-int rt_band_get_isnodata_flag(rt_band band);
+bool rt_band_get_isnodata_flag(rt_band band);
 
 /**
  * Set nodata value
@@ -679,9 +672,9 @@ int rt_band_get_isnodata_flag(rt_band band);
  * @param converted : (optional) if non-zero, value was
  * truncated/clamped/converted
  *
- * @return ES_NONE or ES_ERROR
+ * @return true or false
  */
-rt_errorstate rt_band_set_nodata(rt_band band, double val, int *converted);
+bool rt_band_set_nodata(rt_band band, double val, bool *converted);
 
 /**
  * Get NODATA value
@@ -689,9 +682,9 @@ rt_errorstate rt_band_set_nodata(rt_band band, double val, int *converted);
  * @param band: the band whose NODATA value will be returned
  * @param nodata: the band's NODATA value
  *
- * @return ES_NONE or ES_ERROR
+ * @return true or false
  */
-rt_errorstate rt_band_get_nodata(rt_band band, double *nodata);
+bool rt_band_get_nodata(rt_band band, double *nodata);
 
 /**
  * Set values of multiple pixels.  Unlike rt_band_set_pixel,
@@ -710,9 +703,9 @@ rt_errorstate rt_band_get_nodata(rt_band band, double *nodata);
  * @param vals : the pixel values to apply
  * @param len : # of elements in vals
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate rt_band_set_pixel_line(rt_band band, int x, int y, void *vals, uint32_t len);
+bool rt_band_set_pixel_line(rt_band band, int x, int y, void *vals, uint32_t len);
 
 /**
  * Set single pixel's value
@@ -723,9 +716,9 @@ rt_errorstate rt_band_set_pixel_line(rt_band band, int x, int y, void *vals, uin
  * @param val : the pixel value
  * @param converted : (optional) non-zero if value truncated/clamped/converted
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate rt_band_set_pixel(rt_band band, int x, int y, double val, int *converted);
+bool rt_band_set_pixel(rt_band band, int x, int y, double val, bool *converted);
 
 /**
  * Get values of multiple pixels.  Unlike rt_band_get_pixel,
@@ -745,9 +738,9 @@ rt_errorstate rt_band_set_pixel(rt_band band, int x, int y, double val, int *con
  * @param **vals : the pixel values
  * @param *nvals : the number of pixel values being returned
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate rt_band_get_pixel_line(rt_band band, int x, int y, uint16_t len, void **vals, uint16_t *nvals);
+bool rt_band_get_pixel_line(rt_band band, int x, int y, uint16_t len, void **vals, uint16_t *nvals);
 
 /**
  * Get pixel value. If band's isnodata flag is TRUE, value returned
@@ -759,9 +752,9 @@ rt_errorstate rt_band_get_pixel_line(rt_band band, int x, int y, uint16_t len, v
  * @param *value : pixel value
  * @param *nodata : 0 if pixel is not NODATA
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate rt_band_get_pixel(rt_band band, int x, int y, double *value, int *nodata);
+bool rt_band_get_pixel(rt_band band, int x, int y, double *value, bool *nodata);
 
 /**
  * Get nearest pixel(s) with value (not NODATA) to specified pixel
@@ -844,9 +837,9 @@ int rt_band_clamped_value_is_nodata(rt_band band, double val);
  * @param *newval : pointer to corrected value
  * @param *corrected : (optional) non-zero if val was corrected
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_band_corrected_clamped_value(rt_band band, double val, double *newval, int *corrected);
+bool rt_band_corrected_clamped_value(rt_band band, double val, double *newval, bool *corrected);
 
 /**
  * Compute summary statistics for a band
@@ -1313,9 +1306,9 @@ int32_t rt_raster_get_srid(rt_raster raster);
  * @param gt : optional input parameter, 6-element geotransform matrix
  * @param igt : output parameter, 6-element inverse geotransform matrix
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_get_inverse_geotransform_matrix(rt_raster raster, double *gt, double *igt);
+bool rt_raster_get_inverse_geotransform_matrix(rt_raster raster, double *gt, double *igt);
 
 /**
  * Get 6-element array of raster geotransform matrix
@@ -1344,9 +1337,9 @@ void rt_raster_set_geotransform_matrix(rt_raster raster, double *gt);
  * @param yw : output parameter, Y ordinate of the geographical point
  * @param gt : input/output parameter, 3x2 geotransform matrix
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_cell_to_geopoint(rt_raster raster, double xr, double yr, double *xw, double *yw, double *gt);
+bool rt_raster_cell_to_geopoint(rt_raster raster, double xr, double yr, double *xw, double *yw, double *gt);
 
 /**
  * Convert an xw, yw map point to a xr, yr raster point
@@ -1358,9 +1351,9 @@ rt_errorstate rt_raster_cell_to_geopoint(rt_raster raster, double xr, double yr,
  * @param yr : output parameter, the pixel's row
  * @param igt : input/output parameter, inverse geotransform matrix
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_geopoint_to_cell(rt_raster raster, double xw, double yw, double *xr, double *yr, double *igt);
+bool rt_raster_geopoint_to_cell(rt_raster raster, double xw, double yw, double *xr, double *yr, double *igt);
 
 /**
  * Convert an xw,yw map point to a xr,yr raster point
@@ -1372,10 +1365,9 @@ rt_errorstate rt_raster_geopoint_to_cell(rt_raster raster, double xw, double yw,
  * @param yr : output parameter, the y ordinate in raster space
  * @param igt : input/output parameter, inverse geotransform matrix
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate
-rt_raster_geopoint_to_rasterpoint(rt_raster raster, double xw, double yw, double *xr, double *yr, double *igt);
+bool rt_raster_geopoint_to_rasterpoint(rt_raster raster, double xw, double yw, double *xr, double *yr, double *igt);
 
 /**
  * Get raster's convex hull.
@@ -1387,9 +1379,9 @@ rt_raster_geopoint_to_rasterpoint(rt_raster raster, double xw, double yw, double
  * @param raster : the raster to get info from
  * @param **hull : pointer to convex hull
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_get_convex_hull(rt_raster raster, LWGEOM **hull);
+bool rt_raster_get_convex_hull(rt_raster raster, LWGEOM **hull);
 
 /**
  * Get raster's envelope.
@@ -1399,9 +1391,9 @@ rt_errorstate rt_raster_get_convex_hull(rt_raster raster, LWGEOM **hull);
  * @param raster : the raster to get envelope of
  * @param env : pointer to rt_envelope
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_get_envelope(rt_raster raster, rt_envelope *env);
+bool rt_raster_get_envelope(rt_raster raster, rt_envelope *env);
 
 /**
  * Get raster's envelope as a geometry
@@ -1409,9 +1401,9 @@ rt_errorstate rt_raster_get_envelope(rt_raster raster, rt_envelope *env);
  * @param raster : the raster to get info from
  * @param **env : pointer to envelope geom
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env);
+bool rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env);
 
 /**
  * Retrieve a point value from the raster using a world coordinate
@@ -1423,9 +1415,9 @@ rt_errorstate rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env);
  * @param r_value : return pointer for point value
  * @param r_nodata : return pointer for if this is a nodata
  *
- * @return ES_ERROR on error, otherwise ES_NONE
+ * @return false on error, otherwise true
  */
-rt_errorstate rt_band_get_pixel_bilinear(rt_band band, double xr, double yr, double *r_value, int *r_nodata);
+bool rt_band_get_pixel_bilinear(rt_band band, double xr, double yr, double *r_value, bool *r_nodata);
 
 typedef enum
 {
@@ -1448,14 +1440,14 @@ typedef enum
  * @param r_value : return pointer for point value
  * @param r_nodata : return pointer for if this is a nodata
  *
- * @return ES_ERROR on error, otherwise ES_NONE
+ * @return false on error, otherwise true
  */
-rt_errorstate rt_band_get_pixel_resample(rt_band band,
-					 double xr,
-					 double yr,
-					 rt_resample_type resample,
-					 double *r_value,
-					 int *r_nodata);
+bool rt_band_get_pixel_resample(rt_band band,
+				double xr,
+				double yr,
+				rt_resample_type resample,
+				double *r_value,
+				bool *r_nodata);
 
 /**
  * Copy values from a raster to the points on a geometry
@@ -1469,14 +1461,14 @@ rt_errorstate rt_band_get_pixel_resample(rt_band band,
  * @param lwgeom_in : the input geometry
  * @param lwgeom_out : pointer for the output geometry
  *
- * @return ES_ERROR on error, otherwise ES_NONE
+ * @return false on error, otherwise true
  */
-rt_errorstate rt_raster_copy_to_geometry(rt_raster raster,
-					 uint32_t bandnum,
-					 char dim, /* 'Z' or 'M' */
-					 rt_resample_type resample,
-					 const LWGEOM *lwgeom_in,
-					 LWGEOM **lwgeom_out);
+bool rt_raster_copy_to_geometry(rt_raster raster,
+				uint32_t bandnum,
+				char dim, /* 'Z' or 'M' */
+				rt_resample_type resample,
+				const LWGEOM *lwgeom_in,
+				LWGEOM **lwgeom_out);
 
 /**
  * Get raster perimeter
@@ -1489,9 +1481,9 @@ rt_errorstate rt_raster_copy_to_geometry(rt_raster raster,
  * @param nband : the band for the perimeter. 0-based
  * @param **perimeter : pointer to perimeter
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_get_perimeter(rt_raster raster, int nband, LWGEOM **perimeter);
+bool rt_raster_get_perimeter(rt_raster raster, int nband, LWGEOM **perimeter);
 
 /*
  * Compute skewed extent that covers unskewed extent.
@@ -1542,9 +1534,9 @@ LWPOINT *rt_raster_pixel_as_centroid_point(rt_raster rast, int x, int y);
  * @param **surface : raster as a surface (multipolygon).
  *   if all pixels are NODATA, NULL is set
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface);
+bool rt_raster_surface(rt_raster raster, int nband, LWMPOLY **surface);
 
 /**
  * Returns a set of "geomval" value, one for each group of pixel
@@ -1596,10 +1588,10 @@ rt_raster rt_raster_deserialize_with_size(const void *serialized, size_t seriali
  */
 rt_raster rt_raster_deserialize_pgraster(const void *serialized, size_t serialized_size, int header_only);
 
-/* Return 0 on overflow and leave result untouched. */
-int rt_util_size_mul(size_t left, size_t right, size_t *result);
+/* Return false on overflow and leave result untouched. */
+bool rt_util_size_mul(size_t left, size_t right, size_t *result);
 /* Accumulate up to limit, leaving size unchanged on failure. */
-int rt_util_size_add(size_t *size, size_t add, size_t limit);
+bool rt_util_size_add(size_t *size, size_t add, size_t limit);
 /* Convert a size validated by the caller or a distance between ordered pointers. */
 static inline size_t
 rt_util_size_from_signed(intmax_t value)
@@ -1608,7 +1600,7 @@ rt_util_size_from_signed(intmax_t value)
 	return (size_t)value;
 }
 /* Check the inline band payload against limit. Pixel width comes from rt_pixtype_size_for. */
-int rt_band_data_size(const char *caller, uint16_t width, uint16_t height, int pixbytes, size_t limit, size_t *size);
+bool rt_band_data_size(const char *caller, uint16_t width, uint16_t height, int pixbytes, size_t limit, size_t *size);
 
 /**
  * Return TRUE if the raster is empty. i.e. is NULL, width = 0 or height = 0
@@ -1865,7 +1857,7 @@ rt_raster rt_raster_gdal_rasterize(const unsigned char *wkb,
 				   char **options);
 
 /**
- * Return ES_ERROR if error occurred in function.
+ * Return false if error occurred in function.
  * Parameter intersects returns non-zero if two rasters intersect
  *
  * @param rast1 : the first raster whose band will be tested
@@ -1878,12 +1870,12 @@ rt_raster rt_raster_gdal_rasterize(const unsigned char *wkb,
  *   if nband2 gte zero, nband1 must be gte zero
  * @param intersects : non-zero value if the two rasters' bands intersects
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, int *intersects);
+bool rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *intersects);
 
 /**
- * Return ES_ERROR if error occurred in function.
+ * Return false if error occurred in function.
  * Parameter overlaps returns non-zero if two rasters overlap
  *
  * @param rast1 : the first raster whose band will be tested
@@ -1896,12 +1888,12 @@ rt_errorstate rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2,
  *   if nband2 gte zero, nband1 must be gte zero
  * @param overlaps : non-zero value if the two rasters' bands overlaps
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_overlaps(rt_raster rast1, int nband1, rt_raster rast2, int nband2, int *overlaps);
+bool rt_raster_overlaps(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *overlaps);
 
 /**
- * Return ES_ERROR if error occurred in function.
+ * Return false if error occurred in function.
  * Parameter contains returns non-zero if rast1 contains rast2
  *
  * @param rast1 : the first raster whose band will be tested
@@ -1914,12 +1906,12 @@ rt_errorstate rt_raster_overlaps(rt_raster rast1, int nband1, rt_raster rast2, i
  *   if nband2 gte zero, nband1 must be gte zero
  * @param contains : non-zero value if rast1 contains rast2
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_contains(rt_raster rast1, int nband1, rt_raster rast2, int nband2, int *contains);
+bool rt_raster_contains(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *contains);
 
 /**
- * Return ES_ERROR if error occurred in function.
+ * Return false if error occurred in function.
  * Parameter contains returns non-zero if rast1 contains properly rast2
  *
  * @param rast1 : the first raster whose band will be tested
@@ -1932,12 +1924,12 @@ rt_errorstate rt_raster_contains(rt_raster rast1, int nband1, rt_raster rast2, i
  *   if nband2 gte zero, nband1 must be gte zero
  * @param contains : non-zero value if rast1 contains properly rast2
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_contains_properly(rt_raster rast1, int nband1, rt_raster rast2, int nband2, int *contains);
+bool rt_raster_contains_properly(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *contains);
 
 /**
- * Return ES_ERROR if error occurred in function.
+ * Return false if error occurred in function.
  * Parameter touches returns non-zero if two rasters touch
  *
  * @param rast1 : the first raster whose band will be tested
@@ -1950,12 +1942,12 @@ rt_errorstate rt_raster_contains_properly(rt_raster rast1, int nband1, rt_raster
  *   if nband2 gte zero, nband1 must be gte zero
  * @param touches : non-zero value if the two rasters' bands touch
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_touches(rt_raster rast1, int nband1, rt_raster rast2, int nband2, int *touches);
+bool rt_raster_touches(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *touches);
 
 /**
- * Return ES_ERROR if error occurred in function.
+ * Return false if error occurred in function.
  * Parameter covers returns non-zero if rast1 covers rast2
  *
  * @param rast1 : the first raster whose band will be tested
@@ -1968,12 +1960,12 @@ rt_errorstate rt_raster_touches(rt_raster rast1, int nband1, rt_raster rast2, in
  *   if nband2 gte zero, nband1 must be gte zero
  * @param covers : non-zero value if rast1 covers rast2
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_covers(rt_raster rast1, int nband1, rt_raster rast2, int nband2, int *covers);
+bool rt_raster_covers(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *covers);
 
 /**
- * Return ES_ERROR if error occurred in function.
+ * Return false if error occurred in function.
  * Parameter coveredby returns non-zero if rast1 is covered by rast2
  *
  * @param rast1 : the first raster whose band will be tested
@@ -1986,12 +1978,12 @@ rt_errorstate rt_raster_covers(rt_raster rast1, int nband1, rt_raster rast2, int
  *   if nband2 gte zero, nband1 must be gte zero
  * @param coveredby : non-zero value if rast1 is covered by rast2
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_coveredby(rt_raster rast1, int nband1, rt_raster rast2, int nband2, int *coveredby);
+bool rt_raster_coveredby(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *coveredby);
 
 /**
- * Return ES_ERROR if error occurred in function.
+ * Return false if error occurred in function.
  * Parameter dwithin returns non-zero if rast1 is within the specified
  *   distance of rast2
  *
@@ -2006,13 +1998,13 @@ rt_errorstate rt_raster_coveredby(rt_raster rast1, int nband1, rt_raster rast2, 
  * @param dwithin : non-zero value if rast1 is within the specified distance
  *   of rast2
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate
-rt_raster_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nband2, double distance, int *dwithin);
+bool
+rt_raster_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nband2, double distance, bool *dwithin);
 
 /**
- * Return ES_ERROR if error occurred in function.
+ * Return false if error occurred in function.
  * Parameter dfwithin returns non-zero if rast1 is fully within the specified
  *   distance of rast2
  *
@@ -2027,17 +2019,17 @@ rt_raster_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nban
  * @param dfwithin : non-zero value if rast1 is fully within the specified
  *   distance of rast2
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_fully_within_distance(rt_raster rast1,
-					      int nband1,
-					      rt_raster rast2,
-					      int nband2,
-					      double distance,
-					      int *dfwithin);
+bool rt_raster_fully_within_distance(rt_raster rast1,
+				     int nband1,
+				     rt_raster rast2,
+				     int nband2,
+				     double distance,
+				     bool *dfwithin);
 
 /*
- * Return ES_ERROR if error occurred in function.
+ * Return false if error occurred in function.
  * Parameter aligned returns non-zero if two rasters are aligned
  *
  * @param rast1 : the first raster for alignment test
@@ -2045,9 +2037,9 @@ rt_errorstate rt_raster_fully_within_distance(rt_raster rast1,
  * @param *aligned : non-zero value if the two rasters are aligned
  * @param *reason : reason why rasters are not aligned
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_same_alignment(rt_raster rast1, rt_raster rast2, int *aligned, char **reason);
+bool rt_raster_same_alignment(rt_raster rast1, rt_raster rast2, bool *aligned, char **reason);
 
 /*
  * Return raster of computed extent specified extenttype applied
@@ -2061,13 +2053,13 @@ rt_errorstate rt_raster_same_alignment(rt_raster rast1, rt_raster rast2, int *al
  * @param *offset : 4-element array indicating the X,Y offsets
  * for each raster. 0,1 for rast1 X,Y. 2,3 for rast2 X,Y.
  *
- * @return ES_NONE if success, ES_ERROR if error
+ * @return true if success, false if error
  */
-rt_errorstate rt_raster_from_two_rasters(rt_raster rast1,
-					 rt_raster rast2,
-					 rt_extenttype extenttype,
-					 rt_raster *rtnraster,
-					 double *offset);
+bool rt_raster_from_two_rasters(rt_raster rast1,
+				rt_raster rast2,
+				rt_extenttype extenttype,
+				rt_raster *rtnraster,
+				double *offset);
 
 /**
  * n-raster iterator.  Returns a raster with one band.
@@ -2092,7 +2084,7 @@ rt_errorstate rt_raster_from_two_rasters(rt_raster rast1,
  *
  * The callback function _must_ have the following signature.
  *
- *    int FNAME(rt_iterator_arg arg, void *userarg, double *value, int *nodata)
+ *    int FNAME(rt_iterator_arg arg, void *userarg, double *value, bool *nodata)
  *
  * The callback function _must_ return zero (error) or non-zero (success)
  * indicating whether the function ran successfully.
@@ -2101,23 +2093,23 @@ rt_errorstate rt_raster_from_two_rasters(rt_raster rast1,
  * - rt_iterator_arg arg : struct containing pixel values, NODATA flags and metadata
  * - void *userarg : NULL or calling function provides to rt_raster_iterator() for use by callback function
  * - double *value : value of pixel to be burned by rt_raster_iterator()
- * - int *nodata : flag (0 or 1) indicating that pixel to be burned is NODATA
+ * - bool *nodata : true if the pixel to be burned is NODATA
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate rt_raster_iterator(rt_iterator itrset,
-				 uint16_t itrcount,
-				 rt_extenttype extenttype,
-				 rt_raster customextent,
-				 rt_pixtype pixtype,
-				 uint8_t hasnodata,
-				 double nodataval,
-				 uint16_t distancex,
-				 uint16_t distancey,
-				 rt_mask mask,
-				 void *userarg,
-				 int (*callback)(rt_iterator_arg arg, void *userarg, double *value, int *nodata),
-				 rt_raster *rtnraster);
+bool rt_raster_iterator(rt_iterator itrset,
+			uint16_t itrcount,
+			rt_extenttype extenttype,
+			rt_raster customextent,
+			rt_pixtype pixtype,
+			uint8_t hasnodata,
+			double nodataval,
+			uint16_t distancex,
+			uint16_t distancey,
+			rt_mask mask,
+			void *userarg,
+			int (*callback)(rt_iterator_arg arg, void *userarg, double *value, bool *nodata),
+			rt_raster *rtnraster);
 
 /**
  * Returns a new raster with up to four 8BUI bands (RGBA) from
@@ -2266,9 +2258,9 @@ int rt_util_gdal_supported_sr(const char *srs);
  * @param authcode: code assigned by authority organization. calling function
  * is expected to free the memory allocated for value
  *
- * @return ES_NONE on success, ES_ERROR on error
+ * @return true on success, false on error
  */
-rt_errorstate rt_util_gdal_sr_auth_info(GDALDatasetH hds, char **authname, char **authcode);
+bool rt_util_gdal_sr_auth_info(GDALDatasetH hds, char **authname, char **authcode);
 
 /*
 	is GDAL configured correctly?
@@ -2312,10 +2304,10 @@ LWPOLY *rt_util_envelope_to_lwpoly(rt_envelope ext);
 int rt_util_same_geotransform_matrix(double *gt1, double *gt2);
 
 /* coordinates in RGB and HSV are floating point values between 0 and 1 */
-rt_errorstate rt_util_rgb_to_hsv(double rgb[3], double hsv[3]);
+bool rt_util_rgb_to_hsv(double rgb[3], double hsv[3]);
 
 /* coordinates in RGB and HSV are floating point values between 0 and 1 */
-rt_errorstate rt_util_hsv_to_rgb(double hsv[3], double rgb[3]);
+bool rt_util_hsv_to_rgb(double hsv[3], double rgb[3]);
 
 /*
 	helper macros for consistent floating point equality checks.
@@ -2433,7 +2425,7 @@ struct rt_mask_t {
 	uint16_t dimx;
 	uint16_t dimy;
 	double **values;
-	int **nodata;
+	bool **nodata;
 	int weighted; /* 0 if not weighted values 1 if weighted values */
 };
 
@@ -2561,7 +2553,7 @@ struct rt_iterator_arg_t {
 	/* individual pixel values */
 	double ***values;
 	/* 0,1 value of nodata flag */
-	int ***nodata;
+	bool ***nodata;
 
 	/* X,Y of pixel from each input raster */
 	int **src_pixel;
@@ -2582,7 +2574,7 @@ struct rt_gdaldriver_t {
 
 /* raster colormap entry */
 struct rt_colormap_entry_t {
-	int isnodata;
+	bool isnodata;
 	double value;
 	uint8_t color[4]; /* RGBA */
 };

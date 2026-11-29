@@ -53,7 +53,7 @@ loader_rt_error_handler(const char *fmt, va_list ap)
 
 static void loader_rt_warning_handler(const char *fmt, va_list ap) __attribute__((format(printf, 1, 0)));
 
-static int rastinfo_same_alignment(RASTERINFO *x, RASTERINFO *ref, int *aligned);
+static int rastinfo_same_alignment(RASTERINFO *x, RASTERINFO *ref, bool *aligned);
 static GDALRasterBandH get_matching_overview_band(GDALRasterBandH hbandSrc, const int dimOv[2]);
 
 static void
@@ -650,13 +650,13 @@ copy_rastinfo(RASTERINFO *dst, RASTERINFO *src)
 	}
 	if (src->hasnodata != NULL)
 	{
-		dst->hasnodata = rtalloc(sizeof(int) * src->nband_count);
+		dst->hasnodata = rtalloc(sizeof(*dst->hasnodata) * src->nband_count);
 		if (dst->hasnodata == NULL)
 		{
 			rterror(_("copy_rastinfo: Not enough memory"));
 			return 0;
 		}
-		memcpy(dst->hasnodata, src->hasnodata, sizeof(int) * src->nband_count);
+		memcpy(dst->hasnodata, src->hasnodata, sizeof(*dst->hasnodata) * src->nband_count);
 	}
 	if (src->nodataval != NULL)
 	{
@@ -738,7 +738,7 @@ diff_rastinfo(RASTERINFO *x, RASTERINFO *ref)
 	/* alignment */
 	if (!msg[4])
 	{
-		int aligned;
+		bool aligned;
 
 		if (!rastinfo_same_alignment(x, ref, &aligned))
 			return;
@@ -768,11 +768,11 @@ diff_rastinfo(RASTERINFO *x, RASTERINFO *ref)
 }
 
 static int
-rastinfo_same_alignment(RASTERINFO *x, RASTERINFO *ref, int *aligned)
+rastinfo_same_alignment(RASTERINFO *x, RASTERINFO *ref, bool *aligned)
 {
 	rt_raster rx = rt_raster_new(1, 1);
 	rt_raster rref = rx ? rt_raster_new(1, 1) : NULL;
-	int err;
+	bool err;
 
 	if (!rref)
 	{
@@ -790,7 +790,7 @@ rastinfo_same_alignment(RASTERINFO *x, RASTERINFO *ref, int *aligned)
 	err = rt_raster_same_alignment(rx, rref, aligned, NULL);
 	rt_raster_destroy(rx);
 	rt_raster_destroy(rref);
-	if (err != ES_NONE)
+	if (!(err))
 	{
 		rterror(_("rastinfo_same_alignment: Could not run raster alignment test"));
 		return 0;
@@ -2169,7 +2169,7 @@ convert_raster(int idx, RTLOADERCFG *config, RASTERINFO *info, STRINGBUFFER *til
 		GDALClose(hdsSrc);
 		return 0;
 	}
-	info->hasnodata = rtalloc(sizeof(int) * info->nband_count);
+	info->hasnodata = rtalloc(sizeof(*info->hasnodata) * info->nband_count);
 	if (info->hasnodata == NULL)
 	{
 		rterror(_("convert_raster: Could not allocate memory for storing hasnodata flag"));
@@ -2185,7 +2185,7 @@ convert_raster(int idx, RTLOADERCFG *config, RASTERINFO *info, STRINGBUFFER *til
 	}
 	memset(info->gdalbandtype, GDT_Unknown, sizeof(GDALDataType) * info->nband_count);
 	memset(info->bandtype, PT_END, sizeof(rt_pixtype) * info->nband_count);
-	memset(info->hasnodata, 0, sizeof(int) * info->nband_count);
+	memset(info->hasnodata, 0, sizeof(*info->hasnodata) * info->nband_count);
 	memset(info->nodataval, 0, sizeof(double) * info->nband_count);
 
 	/* dimensions of raster */
@@ -2217,7 +2217,9 @@ convert_raster(int idx, RTLOADERCFG *config, RASTERINFO *info, STRINGBUFFER *til
 		info->bandtype[i] = rt_util_gdal_datatype_to_pixtype(info->gdalbandtype[i]);
 
 		/* hasnodata and nodataval */
-		info->nodataval[i] = GDALGetRasterNoDataValue(hbandSrc, &(info->hasnodata[i]));
+		int hasnodata;
+		info->nodataval[i] = GDALGetRasterNoDataValue(hbandSrc, &hasnodata);
+		info->hasnodata[i] = hasnodata;
 		if (!info->hasnodata[i])
 		{
 			/* does NOT have nodata value, but user-specified */
@@ -2621,7 +2623,7 @@ process_rasters(RTLOADERCFG *config, STRINGBUFFER *buffer)
 			/* overviews */
 			if (config->overview_count)
 			{
-				int align_to_ref = 0;
+				bool align_to_ref = false;
 				if (i > 0 && !rastinfo_same_alignment(&rastinfo, &refinfo, &align_to_ref))
 				{
 					rtdealloc_rastinfo(&rastinfo);

@@ -773,7 +773,6 @@ RASTER_InterpolateRaster(PG_FUNCTION_ARGS)
 	void *options_struct = NULL;
 	CPLErr err;
 	uint8_t *out_data;
-	rt_errorstate rterr;
 
 	/* Input points */
 	LWPOINTITERATOR *iterator;
@@ -820,9 +819,7 @@ RASTER_InterpolateRaster(PG_FUNCTION_ARGS)
 	if (!in_band)
 		elog(ERROR, "%s: Cannot access raster band %d", __func__, band_number);
 
-	rterr = rt_raster_get_envelope(in_rast, &env);
-	if (rterr == ES_ERROR)
-		elog(ERROR, "%s: Unable to calculate envelope", __func__);
+	rt_raster_get_envelope(in_rast, &env);
 
 	/* Get geometry of input raster */
 	in_band_width = rt_band_get_width(in_band);

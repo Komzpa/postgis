@@ -83,7 +83,7 @@ RASTER_getPixelValue(PG_FUNCTION_ARGS)
 	int32_t y = 0;
 	int result = 0;
 	bool exclude_nodata_value = TRUE;
-	int isnodata = 0;
+	bool isnodata = false;
 
 	/* Index is 1-based */
 	bandindex = PG_GETARG_INT32(1);
@@ -131,7 +131,7 @@ RASTER_getPixelValue(PG_FUNCTION_ARGS)
 
 	/* If the result is -1 or the value is nodata and we take nodata into account
 	 * then return nodata = NULL */
-	if (result != ES_NONE || (exclude_nodata_value && isnodata))
+	if (!(result) || (exclude_nodata_value && isnodata))
 	{
 		rt_raster_destroy(raster);
 		PG_FREE_IF_COPY(pgraster, 0);
@@ -194,8 +194,8 @@ RASTER_getPixelValueResample(PG_FUNCTION_ARGS)
 	rt_resample_type resample_type = RT_NEAREST;
 	double x, y, xr, yr;
 	double pixvalue = 0.0;
-	int isnodata = 0;
-	rt_errorstate err;
+	bool isnodata = false;
+	bool err;
 
 	/* Index is 1-based */
 	if (bandnum < 1)
@@ -249,7 +249,7 @@ RASTER_getPixelValueResample(PG_FUNCTION_ARGS)
 
 	/* Convert X/Y world coordinates into raster coordinates */
 	err = rt_raster_geopoint_to_rasterpoint(raster, x, y, &xr, &yr, NULL);
-	if (err != ES_NONE)
+	if (!(err))
 	{
 		elog(ERROR, "Could not convert world coordinate to raster coordinate");
 		PG_RETURN_NULL();
@@ -262,7 +262,7 @@ RASTER_getPixelValueResample(PG_FUNCTION_ARGS)
 	 * then return nodata = NULL */
 	rt_raster_destroy(raster);
 	lwgeom_free(lwgeom);
-	if (err != ES_NONE || (exclude_nodata_value && isnodata))
+	if (!(err) || (exclude_nodata_value && isnodata))
 	{
 		PG_RETURN_NULL();
 	}
@@ -286,7 +286,7 @@ RASTER_getGeometryValues(PG_FUNCTION_ARGS)
 	GSERIALIZED *gser;
 	LWGEOM *lwgeom_in, *lwgeom_out;
 	rt_resample_type resample_type = RT_NEAREST;
-	rt_errorstate err;
+	bool err;
 	char dimension;
 	const char *func_name;
 	uint16_t num_bands;
@@ -353,7 +353,7 @@ RASTER_getGeometryValues(PG_FUNCTION_ARGS)
 
 	rt_raster_destroy(raster);
 	lwgeom_free(lwgeom_in);
-	if (err != ES_NONE || !lwgeom_out)
+	if (!(err) || !lwgeom_out)
 	{
 		PG_RETURN_NULL();
 	}
@@ -365,11 +365,12 @@ static size_t
 rtpg_pixel_array_sizes(const char *caller, int width, int height, size_t *values_size, size_t *nodata_size)
 {
 	size_t pixels;
+	bool *nodata = NULL;
 
 	if (width < 0 || height < 0 ||
 	    !rt_util_size_mul(rt_util_size_from_signed(width), rt_util_size_from_signed(height), &pixels) ||
 	    !rt_util_size_mul(pixels, sizeof(Datum), values_size) ||
-	    !rt_util_size_mul(pixels, sizeof(bool), nodata_size) || !AllocSizeIsValid(*values_size) ||
+	    !rt_util_size_mul(pixels, sizeof(*nodata), nodata_size) || !AllocSizeIsValid(*values_size) ||
 	    !AllocSizeIsValid(*nodata_size))
 		elog(ERROR, "%s: Raster dimensions are too large for pixel arrays", caller);
 
@@ -488,7 +489,7 @@ RASTER_dumpValues(PG_FUNCTION_ARGS)
 		bool *nulls;
 
 		double val = 0;
-		int isnodata = 0;
+		bool isnodata = false;
 
 		POSTGIS_RT_DEBUG(2, "RASTER_dumpValues first call");
 
@@ -665,7 +666,7 @@ RASTER_dumpValues(PG_FUNCTION_ARGS)
 
 		/* allocate memory for each band's values and nodata flags */
 		arg1->values = palloc(sizeof(Datum *) * arg1->numbands);
-		arg1->nodata = palloc(sizeof(bool *) * arg1->numbands);
+		arg1->nodata = palloc(sizeof(*arg1->nodata) * arg1->numbands);
 		if (arg1->values == NULL || arg1->nodata == NULL)
 		{
 			rtpg_dumpvalues_arg_destroy(arg1);
@@ -676,7 +677,7 @@ RASTER_dumpValues(PG_FUNCTION_ARGS)
 			SRF_RETURN_DONE(funcctx);
 		}
 		memset(arg1->values, 0, sizeof(Datum *) * arg1->numbands);
-		memset(arg1->nodata, 0, sizeof(bool *) * arg1->numbands);
+		memset(arg1->nodata, 0, sizeof(*arg1->nodata) * arg1->numbands);
 
 		/* get each band and dump data */
 		for (z = 0; z < arg1->numbands; z++)
@@ -727,7 +728,7 @@ RASTER_dumpValues(PG_FUNCTION_ARGS)
 				for (x = 0; x < arg1->columns; x++)
 				{
 					/* get pixel */
-					if (rt_band_get_pixel(band, x, y, &val, &isnodata) != ES_NONE)
+					if (!rt_band_get_pixel(band, x, y, &val, &isnodata))
 					{
 						int nband = arg1->nbands[z] + 1;
 						rtpg_dumpvalues_arg_destroy(arg1);
@@ -1010,7 +1011,7 @@ RASTER_setPixelValuesArray(PG_FUNCTION_ARGS)
 
 	int rtn = 0;
 	double val = 0;
-	int isnodata = 0;
+	bool isnodata = false;
 
 	int i = 0;
 	int j = 0;
@@ -1361,7 +1362,7 @@ RASTER_setPixelValuesArray(PG_FUNCTION_ARGS)
 		if (hasnodata && keepnodata)
 		{
 			rtn = rt_band_get_pixel(band, pixval[i].x, pixval[i].y, &val, &isnodata);
-			if (rtn != ES_NONE)
+			if (!(rtn))
 			{
 				pfree(pixval);
 				rt_raster_destroy(raster);
@@ -1412,7 +1413,7 @@ struct rtpg_setvaluesgv_arg_t {
 
 struct rtpg_setvaluesgv_geomval_t {
 	struct {
-		int nodata;
+		bool nodata;
 		double value;
 	} pixval;
 
@@ -1432,7 +1433,7 @@ rtpg_setvaluesgv_arg_init(void)
 
 	arg->ngv = 0;
 	arg->gv = NULL;
-	arg->keepnodata = 0;
+	arg->keepnodata = false;
 
 	return arg;
 }
@@ -1459,14 +1460,14 @@ rtpg_setvaluesgv_arg_destroy(rtpg_setvaluesgv_arg arg)
 }
 
 static int
-rtpg_setvalues_geomval_callback(rt_iterator_arg arg, void *userarg, double *value, int *nodata)
+rtpg_setvalues_geomval_callback(rt_iterator_arg arg, void *userarg, double *value, bool *nodata)
 {
 	rtpg_setvaluesgv_arg funcarg = (rtpg_setvaluesgv_arg)userarg;
 	int i = 0;
 	int j = 0;
 
 	*value = 0;
-	*nodata = 0;
+	*nodata = false;
 
 	POSTGIS_RT_DEBUGF(4, "keepnodata = %d", funcarg->keepnodata);
 
@@ -1474,7 +1475,7 @@ rtpg_setvalues_geomval_callback(rt_iterator_arg arg, void *userarg, double *valu
 	if (funcarg->keepnodata && arg->nodata[0][0][0])
 	{
 		POSTGIS_RT_DEBUG(3, "keepnodata = 1 AND source raster pixel is NODATA");
-		*nodata = 1;
+		*nodata = true;
 		return 1;
 	}
 
@@ -1491,7 +1492,7 @@ rtpg_setvalues_geomval_callback(rt_iterator_arg arg, void *userarg, double *valu
 			POSTGIS_RT_DEBUGF(4, "Using information from geometry %d", j);
 
 			if (funcarg->gv[j].pixval.nodata)
-				*nodata = 1;
+				*nodata = true;
 			else
 				*value = funcarg->gv[j].pixval.value;
 
@@ -1503,7 +1504,7 @@ rtpg_setvalues_geomval_callback(rt_iterator_arg arg, void *userarg, double *valu
 
 	/* still here */
 	if (arg->nodata[0][0][0])
-		*nodata = 1;
+		*nodata = true;
 	else
 		*value = arg->values[0][0][0];
 
@@ -1554,7 +1555,6 @@ RASTER_setPixelValuesGeomval(PG_FUNCTION_ARGS)
 
 	int i = 0;
 	uint32_t j = 0;
-	int noerr = 1;
 
 	/* pgraster is null, return null */
 	if (PG_ARGISNULL(0))
@@ -1648,7 +1648,7 @@ RASTER_setPixelValuesGeomval(PG_FUNCTION_ARGS)
 		if (nulls[i])
 			continue;
 
-		arg->gv[arg->ngv].pixval.nodata = 0;
+		arg->gv[arg->ngv].pixval.nodata = false;
 		arg->gv[arg->ngv].pixval.value = 0;
 		arg->gv[arg->ngv].geom = NULL;
 		arg->gv[arg->ngv].mask = NULL;
@@ -1774,7 +1774,7 @@ RASTER_setPixelValuesGeomval(PG_FUNCTION_ARGS)
 		if (isnull)
 		{
 			elog(NOTICE, "Second argument (val) of geomval at index %d is NULL. Treating as NODATA", i);
-			arg->gv[arg->ngv].pixval.nodata = 1;
+			arg->gv[arg->ngv].pixval.nodata = true;
 		}
 		else
 			arg->gv[arg->ngv].pixval.value = DatumGetFloat8(tupv);
@@ -1812,7 +1812,7 @@ RASTER_setPixelValuesGeomval(PG_FUNCTION_ARGS)
 		double igt[6] = {0};
 		double xy[2] = {0};
 		double value = 0;
-		int isnodata = 0;
+		bool isnodata = false;
 
 		LWCOLLECTION *coll = NULL;
 		LWPOINT *point = NULL;
@@ -1835,7 +1835,7 @@ RASTER_setPixelValuesGeomval(PG_FUNCTION_ARGS)
 				point = lwgeom_as_lwpoint(coll->geoms[j]);
 				getPoint2d_p(point->point, 0, &p);
 
-				if (rt_raster_geopoint_to_cell(raster, p.x, p.y, &(xy[0]), &(xy[1]), igt) != ES_NONE)
+				if (!rt_raster_geopoint_to_cell(raster, p.x, p.y, &(xy[0]), &(xy[1]), igt))
 				{
 					rtpg_setvaluesgv_arg_destroy(arg);
 					rt_raster_destroy(raster);
@@ -1853,7 +1853,7 @@ RASTER_setPixelValuesGeomval(PG_FUNCTION_ARGS)
 				}
 
 				/* get pixel value */
-				if (rt_band_get_pixel(band, xy[0], xy[1], &value, &isnodata) != ES_NONE)
+				if (!rt_band_get_pixel(band, xy[0], xy[1], &value, &isnodata))
 				{
 					rtpg_setvaluesgv_arg_destroy(arg);
 					rt_raster_destroy(raster);
@@ -1906,29 +1906,20 @@ RASTER_setPixelValuesGeomval(PG_FUNCTION_ARGS)
 		}
 
 		/* pass to iterator */
-		noerr = rt_raster_iterator(itrset,
-					   arg->ngv + 1,
-					   ET_FIRST,
-					   NULL,
-					   pixtype,
-					   hasnodata,
-					   nodataval,
-					   0,
-					   0,
-					   NULL,
-					   arg,
-					   rtpg_setvalues_geomval_callback,
-					   &_raster);
+		rt_raster_iterator(itrset,
+				   arg->ngv + 1,
+				   ET_FIRST,
+				   NULL,
+				   pixtype,
+				   hasnodata,
+				   nodataval,
+				   0,
+				   0,
+				   NULL,
+				   arg,
+				   rtpg_setvalues_geomval_callback,
+				   &_raster);
 		pfree(itrset);
-
-		if (noerr != ES_NONE)
-		{
-			rtpg_setvaluesgv_arg_destroy(arg);
-			rt_raster_destroy(raster);
-			PG_FREE_IF_COPY(pgraster, 0);
-			elog(ERROR, "RASTER_setPixelValuesGeomval: Could not run raster iterator function");
-			PG_RETURN_NULL();
-		}
 
 		/* copy band from _raster to raster */
 		_band = rt_raster_get_band(_raster, 0);
@@ -2230,7 +2221,7 @@ RASTER_nearestValue(PG_FUNCTION_ARGS)
 	rt_pixel npixels = NULL;
 	double value = 0;
 	int hasvalue = 0;
-	int isnodata = 0;
+	bool isnodata = false;
 
 	if (PG_ARGISNULL(0))
 		PG_RETURN_NULL();
@@ -2314,7 +2305,7 @@ RASTER_nearestValue(PG_FUNCTION_ARGS)
 	point = lwgeom_as_lwpoint(lwgeom);
 	getPoint2d_p(point->point, 0, &p);
 
-	if (rt_raster_geopoint_to_cell(raster, p.x, p.y, &x, &y, NULL) != ES_NONE)
+	if (!rt_raster_geopoint_to_cell(raster, p.x, p.y, &x, &y, NULL))
 	{
 		rt_raster_destroy(raster);
 		PG_FREE_IF_COPY(pgraster, 0);
@@ -2327,7 +2318,7 @@ RASTER_nearestValue(PG_FUNCTION_ARGS)
 	/* get value at point */
 	if ((x >= 0 && x < rt_raster_get_width(raster)) && (y >= 0 && y < rt_raster_get_height(raster)))
 	{
-		if (rt_band_get_pixel(band, x, y, &value, &isnodata) != ES_NONE)
+		if (!rt_band_get_pixel(band, x, y, &value, &isnodata))
 		{
 			rt_raster_destroy(raster);
 			PG_FREE_IF_COPY(pgraster, 0);
@@ -2435,12 +2426,12 @@ RASTER_neighborhood(PG_FUNCTION_ARGS)
 	int distance[2] = {0};
 	bool exclude_nodata_value = TRUE;
 	double pixval;
-	int isnodata = 0;
+	bool isnodata = false;
 
 	rt_pixel npixels = NULL;
 	uint32_t count;
 	double **value2D = NULL;
-	int **nodata2D = NULL;
+	bool **nodata2D = NULL;
 
 	int i = 0;
 	int j = 0;
@@ -2538,7 +2529,7 @@ RASTER_neighborhood(PG_FUNCTION_ARGS)
 	/* get pixel's value */
 	if ((_x >= 0 && _x < rt_band_get_width(band)) && (_y >= 0 && _y < rt_band_get_height(band)))
 	{
-		if (rt_band_get_pixel(band, _x, _y, &pixval, &isnodata) != ES_NONE)
+		if (!rt_band_get_pixel(band, _x, _y, &pixval, &isnodata))
 		{
 			elog(NOTICE, "Could not get the pixel of band at index %d. Returning NULL", bandindex);
 			rt_band_destroy(band);
@@ -2556,7 +2547,7 @@ RASTER_neighborhood(PG_FUNCTION_ARGS)
 		/* no NODATA, use min possible value */
 		else
 			pixval = rt_band_get_min_value(band);
-		isnodata = 1;
+		isnodata = true;
 	}
 	POSTGIS_RT_DEBUGF(4, "pixval: %f", pixval);
 
@@ -2597,7 +2588,7 @@ RASTER_neighborhood(PG_FUNCTION_ARGS)
 	count = rt_pixel_set_to_array(
 	    npixels, count, NULL, _x, _y, distance[0], distance[1], &value2D, &nodata2D, &(dim[1]), &(dim[0]));
 	pfree(npixels);
-	if (count != ES_NONE)
+	if (!(count))
 	{
 		elog(NOTICE, "Could not create 2D array of neighborhood");
 		PG_RETURN_NULL();
