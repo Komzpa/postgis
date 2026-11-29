@@ -49,7 +49,7 @@
 Datum postgis_index_supportfn(PG_FUNCTION_ARGS);
 
 /* From gserialized_estimate.c */
-float8 gserialized_joinsel_internal(PlannerInfo *root, List *args, JoinType jointype, int mode, Oid opfuncoid);
+float8 gserialized_joinsel_internal(PlannerInfo *root, List *args, JoinType jointype, int mode);
 float8 gserialized_sel_internal(PlannerInfo *root, List *args, int varRelid, int mode, Oid opfuncoid);
 
 enum ST_FUNCTION_IDX
@@ -375,8 +375,7 @@ postgis_index_supportfn(PG_FUNCTION_ARGS)
 		/* req->funcid is the function whose leakproofness gates the statistics */
 		if (req->is_join)
 		{
-			req->selectivity =
-			    gserialized_joinsel_internal(req->root, req->args, req->jointype, 2, req->funcid);
+			req->selectivity = gserialized_joinsel_internal(req->root, req->args, req->jointype, 2);
 		}
 		else
 		{

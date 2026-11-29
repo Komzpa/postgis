@@ -141,7 +141,7 @@ static Oid table_get_spatial_index(Oid tbl_oid, int16 attnum, int *key_type, int
 static GBOX *spatial_index_read_extent(Oid idx_oid, int idx_att_num, int key_type);
 
 /* Other prototypes */
-float8 gserialized_joinsel_internal(PlannerInfo *root, List *args, JoinType jointype, int mode, Oid opfuncoid);
+float8 gserialized_joinsel_internal(PlannerInfo *root, List *args, JoinType jointype, int mode);
 float8 gserialized_sel_internal(PlannerInfo *root, List *args, int varRelid, int mode, Oid opfuncoid);
 
 /* Old Prototype */
@@ -1120,7 +1120,7 @@ estimate_join_selectivity(const ND_STATS *s1, const ND_STATS *s2)
 }
 
 double
-gserialized_joinsel_internal(PlannerInfo *root, List *args, JoinType jointype, int mode, Oid opfuncoid)
+gserialized_joinsel_internal(PlannerInfo *root, List *args, JoinType jointype, int mode)
 {
 	float8 selectivity;
 	ND_STATS *stats1, *stats2;
@@ -1139,14 +1139,13 @@ gserialized_joinsel_internal(PlannerInfo *root, List *args, JoinType jointype, i
 	}
 
 	/*
-	 * Both histograms describe every row of their table. Let a non-leakproof
-	 * operator see them only where the caller could have read the rows itself,
-	 * the same test core applies to its own estimators.
+	 * Both histograms describe every row of their table. The join estimate
+	 * combines the histograms directly, without calling the operator.
+	 * Require access to both sets of statistics regardless of the operator.
 	 */
 	examine_variable(root, arg1, 0, &vardata1);
 	examine_variable(root, arg2, 0, &vardata2);
-	if (!vardata1.statsTuple || !vardata2.statsTuple || !statistic_proc_security_check(&vardata1, opfuncoid) ||
-	    !statistic_proc_security_check(&vardata2, opfuncoid))
+	if (!vardata1.statsTuple || !vardata2.statsTuple || !vardata1.acl_ok || !vardata2.acl_ok)
 	{
 		ReleaseVariableStats(vardata1);
 		ReleaseVariableStats(vardata2);
@@ -1194,7 +1193,6 @@ Datum
 gserialized_gist_joinsel(PG_FUNCTION_ARGS)
 {
 	PlannerInfo *root = (PlannerInfo *)PG_GETARG_POINTER(0);
-	Oid operator_oid = PG_GETARG_OID(1);
 	List *args = (List *)PG_GETARG_POINTER(2);
 	JoinType jointype = (JoinType)PG_GETARG_INT16(3);
 	int mode = PG_GETARG_INT32(4);
@@ -1215,7 +1213,7 @@ gserialized_gist_joinsel(PG_FUNCTION_ARGS)
 		PG_RETURN_FLOAT8(DEFAULT_ND_JOINSEL);
 	}
 
-	PG_RETURN_FLOAT8(gserialized_joinsel_internal(root, args, jointype, mode, get_opcode(operator_oid)));
+	PG_RETURN_FLOAT8(gserialized_joinsel_internal(root, args, jointype, mode));
 }
 
 /**
