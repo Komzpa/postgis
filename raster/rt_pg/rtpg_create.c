@@ -660,7 +660,7 @@ RASTER_addBandOutDB(PG_FUNCTION_ARGS)
 	double ogt[6] = {0.};
 	rt_raster _rast = NULL;
 	bool aligned = false;
-	bool err = true;
+	bool success = true;
 
 	/* destination raster */
 	if (!PG_ARGISNULL(0))
@@ -905,10 +905,10 @@ RASTER_addBandOutDB(PG_FUNCTION_ARGS)
 	_rast = rt_raster_new(1, 1);
 	rt_raster_set_geotransform_matrix(_rast, ogt);
 	rt_raster_set_srid(_rast, rt_raster_get_srid(raster));
-	err = rt_raster_same_alignment(raster, _rast, &aligned, NULL);
+	success = rt_raster_same_alignment(raster, _rast, &aligned, NULL);
 	rt_raster_destroy(_rast);
 
-	if (!(err))
+	if (!success)
 	{
 		GDALClose(hdsOut);
 		if (raster != NULL)

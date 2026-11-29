@@ -421,7 +421,7 @@ gml_reproject_lwgeom(LWGEOM *geom, int32_t epsg_in, int32_t epsg_out)
  * that is easting,northing. This is typically true for most projected CRS
  * (but not all!), and this is false for EPSG geographic CRS.
  */
-static int
+static bool
 gml_is_srs_axis_order_gis_friendly(int32_t srid)
 {
 	char *srtext;
@@ -443,12 +443,13 @@ gml_is_srs_axis_order_gis_friendly(int32_t srid)
 	if (SPI_processed <= 0)
 	{
 		SPI_finish();
-		return -1;
+		lwpgerror("unknown spatial reference system");
+		return false;
 	}
 
 	srtext = SPI_getvalue(SPI_tuptable->vals[0], SPI_tuptable->tupdesc, 1);
 
-	is_axis_order_gis_friendly = 1;
+	is_axis_order_gis_friendly = true;
 	if (srtext && srtext[0] != '\0')
 	{
 		char* ptr;
@@ -472,22 +473,22 @@ gml_is_srs_axis_order_gis_friendly(int32_t srid)
 			/* If there is no axis definition, then due to how GDAL < 3
 			* generated the WKT, this means that the axis order is not
 			* GIS friendly */
-			is_axis_order_gis_friendly = 0;
+			is_axis_order_gis_friendly = false;
 		}
 		else if( strstr(srtext_horizontal,
 		           "AXIS[\"Latitude\",NORTH],AXIS[\"Longitude\",EAST]") != NULL )
 		{
-			is_axis_order_gis_friendly = 0;
+			is_axis_order_gis_friendly = false;
 		}
 		else if( strstr(srtext_horizontal,
 		           "AXIS[\"Northing\",NORTH],AXIS[\"Easting\",EAST]") != NULL )
 		{
-			is_axis_order_gis_friendly = 0;
+			is_axis_order_gis_friendly = false;
 		}
 		else if( strstr(srtext_horizontal,
 		           "AXIS[\"geodetic latitude (Lat)\",north,ORDER[1]") != NULL )
 		{
-			is_axis_order_gis_friendly = 0;
+			is_axis_order_gis_friendly = false;
 		}
 
 		free(srtext_horizontal);
@@ -504,7 +505,7 @@ gml_is_srs_axis_order_gis_friendly(int32_t srid)
 static void parse_gml_srs(xmlNodePtr xnode, gmlSrs *srs)
 {
 	char *p;
-	int is_axis_order_gis_friendly;
+	bool is_axis_order_gis_friendly;
 	xmlNodePtr node;
 	xmlChar *srsname;
 	bool honours_authority_axis_order = false;
@@ -571,7 +572,7 @@ static void parse_gml_srs(xmlNodePtr xnode, gmlSrs *srs)
 
 		/* Check into spatial_ref_sys that this SRID really exist */
 		is_axis_order_gis_friendly = gml_is_srs_axis_order_gis_friendly(srs->srid);
-		if (srs->srid == SRID_UNKNOWN || is_axis_order_gis_friendly == -1)
+		if (srs->srid == SRID_UNKNOWN)
 			gml_lwpgerror("unknown spatial reference system", 6);
 
 		/* Reverse axis order if the srsName is meant to honour the axis

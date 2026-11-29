@@ -536,6 +536,8 @@ than 3.6 these three functions need VSICURL for every /vsi path other than
 
 * Code Health *
 
+ - GT-1095, Use boolean results for topology validation predicates
+          (Darafei Praliaskouski)
  - GT-890, ST_Scroll and ST_ClipByBox2D leave their input geometries and boxes
           unchanged (Aleksander Alekseev / Tiger Data, Darafei Praliaskouski)
  - GT-951, Use unsigned indexes in rectangle trees (Darafei Praliaskouski)

@@ -772,7 +772,7 @@ rastinfo_same_alignment(RASTERINFO *x, RASTERINFO *ref, bool *aligned)
 {
 	rt_raster rx = rt_raster_new(1, 1);
 	rt_raster rref = rx ? rt_raster_new(1, 1) : NULL;
-	bool err;
+	bool success;
 
 	if (!rref)
 	{
@@ -787,10 +787,10 @@ rastinfo_same_alignment(RASTERINFO *x, RASTERINFO *ref, bool *aligned)
 	rt_raster_set_srid(rx, x->srid);
 	rt_raster_set_srid(rref, ref->srid);
 
-	err = rt_raster_same_alignment(rx, rref, aligned, NULL);
+	success = rt_raster_same_alignment(rx, rref, aligned, NULL);
 	rt_raster_destroy(rx);
 	rt_raster_destroy(rref);
-	if (!(err))
+	if (!success)
 	{
 		rterror(_("rastinfo_same_alignment: Could not run raster alignment test"));
 		return 0;

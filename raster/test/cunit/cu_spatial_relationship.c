@@ -32,7 +32,7 @@ test_raster_geos_overlaps(void)
 	rt_band band1;
 	rt_band band2;
 	double nodata;
-	bool rtn;
+	bool success;
 	bool result;
 
 	/*
@@ -54,16 +54,16 @@ test_raster_geos_overlaps(void)
 	band1 = cu_add_band(rast1, PT_8BUI, 1, 0);
 	CU_ASSERT(band1 != NULL);
 	rt_band_set_nodata(band1, 0, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band1, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -84,20 +84,20 @@ test_raster_geos_overlaps(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
-	rtn = rt_raster_overlaps(rast1, -1, rast2, -1, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, -1, rast2, -1, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -111,10 +111,10 @@ test_raster_geos_overlaps(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -128,11 +128,11 @@ test_raster_geos_overlaps(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -146,12 +146,12 @@ test_raster_geos_overlaps(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -165,13 +165,13 @@ test_raster_geos_overlaps(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -187,13 +187,13 @@ test_raster_geos_overlaps(void)
 	*/
 	rt_raster_set_offsets(rast2, 2, 0);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -210,13 +210,13 @@ test_raster_geos_overlaps(void)
 	rt_raster_set_offsets(rast2, 0.1, 0.1);
 	rt_raster_set_scale(rast2, 0.4, 0.4);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -232,8 +232,8 @@ test_raster_geos_overlaps(void)
 	*/
 	rt_raster_set_offsets(rast2, -0.1, 0.1);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -258,21 +258,21 @@ test_raster_geos_overlaps(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -290,18 +290,18 @@ test_raster_geos_overlaps(void)
 	*/
 	rt_raster_set_offsets(rast2, -2, -2);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -317,18 +317,18 @@ test_raster_geos_overlaps(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -344,18 +344,18 @@ test_raster_geos_overlaps(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -371,18 +371,18 @@ test_raster_geos_overlaps(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -397,32 +397,32 @@ test_raster_geos_overlaps(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 3, NULL);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/* rast2 (skewed by -1, 1) */
 	rt_raster_set_skews(rast2, -1, 1);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/* rast2 (skewed by 1, -1) */
 	rt_raster_set_skews(rast2, 1, -1);
 
-	rtn = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_overlaps(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -437,7 +437,7 @@ test_raster_geos_touches(void)
 	rt_band band1;
 	rt_band band2;
 	double nodata;
-	bool rtn;
+	bool success;
 	bool result;
 
 	/*
@@ -459,16 +459,16 @@ test_raster_geos_touches(void)
 	band1 = cu_add_band(rast1, PT_8BUI, 1, 0);
 	CU_ASSERT(band1 != NULL);
 	rt_band_set_nodata(band1, 0, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band1, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_touches(rast1, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -489,20 +489,20 @@ test_raster_geos_touches(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
-	rtn = rt_raster_touches(rast1, -1, rast2, -1, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, -1, rast2, -1, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -516,10 +516,10 @@ test_raster_geos_touches(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -533,11 +533,11 @@ test_raster_geos_touches(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -551,12 +551,12 @@ test_raster_geos_touches(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -570,13 +570,13 @@ test_raster_geos_touches(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -592,13 +592,13 @@ test_raster_geos_touches(void)
 	*/
 	rt_raster_set_offsets(rast2, 2, 0);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -614,13 +614,13 @@ test_raster_geos_touches(void)
 	*/
 	rt_raster_set_offsets(rast2, 0, 1);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -636,13 +636,13 @@ test_raster_geos_touches(void)
 	*/
 	rt_raster_set_offsets(rast2, -1, 1);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -659,13 +659,13 @@ test_raster_geos_touches(void)
 	rt_raster_set_offsets(rast2, 0.1, 0.1);
 	rt_raster_set_scale(rast2, 0.4, 0.4);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -681,8 +681,8 @@ test_raster_geos_touches(void)
 	*/
 	rt_raster_set_offsets(rast2, -0.1, 0.1);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -707,21 +707,21 @@ test_raster_geos_touches(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -739,18 +739,18 @@ test_raster_geos_touches(void)
 	*/
 	rt_raster_set_offsets(rast2, -2, -2);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -766,18 +766,18 @@ test_raster_geos_touches(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -793,18 +793,18 @@ test_raster_geos_touches(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -820,18 +820,18 @@ test_raster_geos_touches(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -846,32 +846,32 @@ test_raster_geos_touches(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 3, NULL);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/* rast2 (skewed by -1, 1) */
 	rt_raster_set_skews(rast2, -1, 1);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/* rast2 (skewed by 1, -1) */
 	rt_raster_set_skews(rast2, 1, -1);
 
-	rtn = rt_raster_touches(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_touches(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -886,7 +886,7 @@ test_raster_geos_contains(void)
 	rt_band band1;
 	rt_band band2;
 	double nodata;
-	bool rtn;
+	bool success;
 	bool result;
 
 	/*
@@ -908,16 +908,16 @@ test_raster_geos_contains(void)
 	band1 = cu_add_band(rast1, PT_8BUI, 1, 0);
 	CU_ASSERT(band1 != NULL);
 	rt_band_set_nodata(band1, 0, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band1, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_contains(rast1, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -938,20 +938,20 @@ test_raster_geos_contains(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
-	rtn = rt_raster_contains(rast1, -1, rast2, -1, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, -1, rast2, -1, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -965,10 +965,10 @@ test_raster_geos_contains(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -982,11 +982,11 @@ test_raster_geos_contains(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1000,12 +1000,12 @@ test_raster_geos_contains(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1019,13 +1019,13 @@ test_raster_geos_contains(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1041,13 +1041,13 @@ test_raster_geos_contains(void)
 	*/
 	rt_raster_set_offsets(rast2, 2, 0);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1063,13 +1063,13 @@ test_raster_geos_contains(void)
 	*/
 	rt_raster_set_offsets(rast2, 0, 1);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1085,13 +1085,13 @@ test_raster_geos_contains(void)
 	*/
 	rt_raster_set_offsets(rast2, -1, 1);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1108,13 +1108,13 @@ test_raster_geos_contains(void)
 	rt_raster_set_offsets(rast2, 0.1, 0.1);
 	rt_raster_set_scale(rast2, 0.4, 0.4);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -1130,8 +1130,8 @@ test_raster_geos_contains(void)
 	*/
 	rt_raster_set_offsets(rast2, -0.1, 0.1);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -1156,21 +1156,21 @@ test_raster_geos_contains(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1188,18 +1188,18 @@ test_raster_geos_contains(void)
 	*/
 	rt_raster_set_offsets(rast2, -2, -2);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1215,18 +1215,18 @@ test_raster_geos_contains(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1242,18 +1242,18 @@ test_raster_geos_contains(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1269,18 +1269,18 @@ test_raster_geos_contains(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -1295,32 +1295,32 @@ test_raster_geos_contains(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 3, NULL);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/* rast2 (skewed by -1, 1) */
 	rt_raster_set_skews(rast2, -1, 1);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/* rast2 (skewed by 1, -1) */
 	rt_raster_set_skews(rast2, 1, -1);
 
-	rtn = rt_raster_contains(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -1335,7 +1335,7 @@ test_raster_geos_contains_properly(void)
 	rt_band band1;
 	rt_band band2;
 	double nodata;
-	bool rtn;
+	bool success;
 	bool result;
 
 	/*
@@ -1357,16 +1357,16 @@ test_raster_geos_contains_properly(void)
 	band1 = cu_add_band(rast1, PT_8BUI, 1, 0);
 	CU_ASSERT(band1 != NULL);
 	rt_band_set_nodata(band1, 0, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band1, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1387,20 +1387,20 @@ test_raster_geos_contains_properly(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
-	rtn = rt_raster_contains_properly(rast1, -1, rast2, -1, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, -1, rast2, -1, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1414,10 +1414,10 @@ test_raster_geos_contains_properly(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1431,11 +1431,11 @@ test_raster_geos_contains_properly(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1449,12 +1449,12 @@ test_raster_geos_contains_properly(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1468,13 +1468,13 @@ test_raster_geos_contains_properly(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1490,13 +1490,13 @@ test_raster_geos_contains_properly(void)
 	*/
 	rt_raster_set_offsets(rast2, 2, 0);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1512,13 +1512,13 @@ test_raster_geos_contains_properly(void)
 	*/
 	rt_raster_set_offsets(rast2, 0, 1);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1534,13 +1534,13 @@ test_raster_geos_contains_properly(void)
 	*/
 	rt_raster_set_offsets(rast2, -1, 1);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1557,13 +1557,13 @@ test_raster_geos_contains_properly(void)
 	rt_raster_set_offsets(rast2, 0.1, 0.1);
 	rt_raster_set_scale(rast2, 0.4, 0.4);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -1579,8 +1579,8 @@ test_raster_geos_contains_properly(void)
 	*/
 	rt_raster_set_offsets(rast2, -0.1, 0.1);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -1605,21 +1605,21 @@ test_raster_geos_contains_properly(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1637,18 +1637,18 @@ test_raster_geos_contains_properly(void)
 	*/
 	rt_raster_set_offsets(rast2, -2, -2);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1664,18 +1664,18 @@ test_raster_geos_contains_properly(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1691,18 +1691,18 @@ test_raster_geos_contains_properly(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1718,18 +1718,18 @@ test_raster_geos_contains_properly(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -1744,32 +1744,32 @@ test_raster_geos_contains_properly(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 3, NULL);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/* rast2 (skewed by -1, 1) */
 	rt_raster_set_skews(rast2, -1, 1);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/* rast2 (skewed by 1, -1) */
 	rt_raster_set_skews(rast2, 1, -1);
 
-	rtn = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_contains_properly(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -1784,7 +1784,7 @@ test_raster_geos_covers(void)
 	rt_band band1;
 	rt_band band2;
 	double nodata;
-	bool rtn;
+	bool success;
 	bool result;
 
 	/*
@@ -1806,16 +1806,16 @@ test_raster_geos_covers(void)
 	band1 = cu_add_band(rast1, PT_8BUI, 1, 0);
 	CU_ASSERT(band1 != NULL);
 	rt_band_set_nodata(band1, 0, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band1, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_covers(rast1, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -1836,20 +1836,20 @@ test_raster_geos_covers(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
-	rtn = rt_raster_covers(rast1, -1, rast2, -1, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, -1, rast2, -1, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1863,10 +1863,10 @@ test_raster_geos_covers(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1880,11 +1880,11 @@ test_raster_geos_covers(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1898,12 +1898,12 @@ test_raster_geos_covers(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1917,13 +1917,13 @@ test_raster_geos_covers(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1939,13 +1939,13 @@ test_raster_geos_covers(void)
 	*/
 	rt_raster_set_offsets(rast2, 2, 0);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1961,13 +1961,13 @@ test_raster_geos_covers(void)
 	*/
 	rt_raster_set_offsets(rast2, 0, 1);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -1983,13 +1983,13 @@ test_raster_geos_covers(void)
 	*/
 	rt_raster_set_offsets(rast2, -1, 1);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2006,13 +2006,13 @@ test_raster_geos_covers(void)
 	rt_raster_set_offsets(rast2, 0.1, 0.1);
 	rt_raster_set_scale(rast2, 0.4, 0.4);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -2028,8 +2028,8 @@ test_raster_geos_covers(void)
 	*/
 	rt_raster_set_offsets(rast2, -0.1, 0.1);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -2054,21 +2054,21 @@ test_raster_geos_covers(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2086,18 +2086,18 @@ test_raster_geos_covers(void)
 	*/
 	rt_raster_set_offsets(rast2, -2, -2);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2113,18 +2113,18 @@ test_raster_geos_covers(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2140,18 +2140,18 @@ test_raster_geos_covers(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2167,18 +2167,18 @@ test_raster_geos_covers(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -2193,32 +2193,32 @@ test_raster_geos_covers(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 3, NULL);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/* rast2 (skewed by -1, 1) */
 	rt_raster_set_skews(rast2, -1, 1);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/* rast2 (skewed by 1, -1) */
 	rt_raster_set_skews(rast2, 1, -1);
 
-	rtn = rt_raster_covers(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_covers(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -2233,7 +2233,7 @@ test_raster_geos_covered_by(void)
 	rt_band band1;
 	rt_band band2;
 	double nodata;
-	bool rtn;
+	bool success;
 	bool result;
 
 	/*
@@ -2255,16 +2255,16 @@ test_raster_geos_covered_by(void)
 	band1 = cu_add_band(rast1, PT_8BUI, 1, 0);
 	CU_ASSERT(band1 != NULL);
 	rt_band_set_nodata(band1, 0, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band1, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_coveredby(rast1, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast1, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -2285,20 +2285,20 @@ test_raster_geos_covered_by(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
-	rtn = rt_raster_coveredby(rast2, -1, rast1, -1, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, -1, rast1, -1, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2312,10 +2312,10 @@ test_raster_geos_covered_by(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2329,11 +2329,11 @@ test_raster_geos_covered_by(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2347,12 +2347,12 @@ test_raster_geos_covered_by(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2366,13 +2366,13 @@ test_raster_geos_covered_by(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2388,13 +2388,13 @@ test_raster_geos_covered_by(void)
 	*/
 	rt_raster_set_offsets(rast2, 2, 0);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2410,13 +2410,13 @@ test_raster_geos_covered_by(void)
 	*/
 	rt_raster_set_offsets(rast2, 0, 1);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2432,13 +2432,13 @@ test_raster_geos_covered_by(void)
 	*/
 	rt_raster_set_offsets(rast2, -1, 1);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2455,13 +2455,13 @@ test_raster_geos_covered_by(void)
 	rt_raster_set_offsets(rast2, 0.1, 0.1);
 	rt_raster_set_scale(rast2, 0.4, 0.4);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -2477,8 +2477,8 @@ test_raster_geos_covered_by(void)
 	*/
 	rt_raster_set_offsets(rast2, -0.1, 0.1);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -2503,21 +2503,21 @@ test_raster_geos_covered_by(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2535,18 +2535,18 @@ test_raster_geos_covered_by(void)
 	*/
 	rt_raster_set_offsets(rast2, -2, -2);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2562,18 +2562,18 @@ test_raster_geos_covered_by(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2589,18 +2589,18 @@ test_raster_geos_covered_by(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2616,18 +2616,18 @@ test_raster_geos_covered_by(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -2642,32 +2642,32 @@ test_raster_geos_covered_by(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 3, NULL);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/* rast2 (skewed by -1, 1) */
 	rt_raster_set_skews(rast2, -1, 1);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/* rast2 (skewed by 1, -1) */
 	rt_raster_set_skews(rast2, 1, -1);
 
-	rtn = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_coveredby(rast2, 0, rast1, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -2682,7 +2682,7 @@ test_raster_within_distance(void)
 	rt_band band1;
 	rt_band band2;
 	double nodata;
-	bool rtn;
+	bool success;
 	bool result;
 
 	/*
@@ -2704,20 +2704,20 @@ test_raster_within_distance(void)
 	band1 = cu_add_band(rast1, PT_8BUI, 1, 0);
 	CU_ASSERT(band1 != NULL);
 	rt_band_set_nodata(band1, 0, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band1, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast1, 0, 0., &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast1, 0, 0., &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast1, 0, -1., &result);
-	CU_ASSERT_FALSE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast1, 0, -1., &result);
+	CU_ASSERT_FALSE(success);
 
 	/*
 		rast2
@@ -2737,24 +2737,24 @@ test_raster_within_distance(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0., &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0., &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 1., &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 1., &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
-	rtn = rt_raster_within_distance(rast1, -1, rast2, -1, 2., &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, -1, rast2, -1, 2., &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -2768,10 +2768,10 @@ test_raster_within_distance(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0., &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0., &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -2785,11 +2785,11 @@ test_raster_within_distance(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0., &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0., &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -2803,12 +2803,12 @@ test_raster_within_distance(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -2822,13 +2822,13 @@ test_raster_within_distance(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -2844,17 +2844,17 @@ test_raster_within_distance(void)
 	*/
 	rt_raster_set_offsets(rast2, 2, 0);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 1.1, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 1.1, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -2871,13 +2871,13 @@ test_raster_within_distance(void)
 	rt_raster_set_offsets(rast2, 0.1, 0.1);
 	rt_raster_set_scale(rast2, 0.4, 0.4);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -2893,8 +2893,8 @@ test_raster_within_distance(void)
 	*/
 	rt_raster_set_offsets(rast2, -0.1, 0.1);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -2919,21 +2919,21 @@ test_raster_within_distance(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -2951,18 +2951,18 @@ test_raster_within_distance(void)
 	*/
 	rt_raster_set_offsets(rast2, -2, -2);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -2978,18 +2978,18 @@ test_raster_within_distance(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3005,18 +3005,18 @@ test_raster_within_distance(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3032,18 +3032,18 @@ test_raster_within_distance(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3061,22 +3061,22 @@ test_raster_within_distance(void)
 	*/
 	rt_raster_set_offsets(rast2, -10, -1);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 5, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 5, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 6, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 6, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -3091,32 +3091,32 @@ test_raster_within_distance(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 3, NULL);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/* rast2 (skewed by -1, 1) */
 	rt_raster_set_skews(rast2, -1, 1);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/* rast2 (skewed by 1, -1) */
 	rt_raster_set_skews(rast2, 1, -1);
 
-	rtn = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -3131,7 +3131,7 @@ test_raster_fully_within_distance(void)
 	rt_band band1;
 	rt_band band2;
 	double nodata;
-	bool rtn;
+	bool success;
 	bool result;
 
 	/*
@@ -3153,20 +3153,20 @@ test_raster_fully_within_distance(void)
 	band1 = cu_add_band(rast1, PT_8BUI, 1, 0);
 	CU_ASSERT(band1 != NULL);
 	rt_band_set_nodata(band1, 0, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band1, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast1, 0, 0., &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast1, 0, 0., &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast1, 0, -1., &result);
-	CU_ASSERT_FALSE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast1, 0, -1., &result);
+	CU_ASSERT_FALSE(success);
 
 	/*
 		rast2
@@ -3186,24 +3186,24 @@ test_raster_fully_within_distance(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 0., &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 0., &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 1., &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 1., &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
-	rtn = rt_raster_fully_within_distance(rast1, -1, rast2, -1, 5., &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, -1, rast2, -1, 5., &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3217,10 +3217,10 @@ test_raster_fully_within_distance(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 2., &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 2., &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -3234,11 +3234,11 @@ test_raster_fully_within_distance(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 5., &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 5., &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3252,12 +3252,12 @@ test_raster_fully_within_distance(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 5, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 5, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3271,13 +3271,13 @@ test_raster_fully_within_distance(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 10, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 10, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -3293,17 +3293,17 @@ test_raster_fully_within_distance(void)
 	*/
 	rt_raster_set_offsets(rast2, 2, 0);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 5.9, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 5.9, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3320,13 +3320,13 @@ test_raster_fully_within_distance(void)
 	rt_raster_set_offsets(rast2, 0.1, 0.1);
 	rt_raster_set_scale(rast2, 0.4, 0.4);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 3, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 3, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3342,8 +3342,8 @@ test_raster_fully_within_distance(void)
 	*/
 	rt_raster_set_offsets(rast2, -0.1, 0.1);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 2, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 2, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -3368,21 +3368,21 @@ test_raster_fully_within_distance(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 6, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 6, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3400,18 +3400,18 @@ test_raster_fully_within_distance(void)
 	*/
 	rt_raster_set_offsets(rast2, -2, -2);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 4.25, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 4.25, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3427,18 +3427,18 @@ test_raster_fully_within_distance(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 3.5, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 3.5, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -3454,18 +3454,18 @@ test_raster_fully_within_distance(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 3.65, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 3.65, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3481,18 +3481,18 @@ test_raster_fully_within_distance(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 3.6, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 3.6, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -3510,22 +3510,22 @@ test_raster_fully_within_distance(void)
 	*/
 	rt_raster_set_offsets(rast2, -10, -1);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 5, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 5, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 11.5, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 11.5, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -3540,32 +3540,32 @@ test_raster_fully_within_distance(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 3, NULL);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 6.1, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 6.1, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/* rast2 (skewed by -1, 1) */
 	rt_raster_set_skews(rast2, -1, 1);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 7.1, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 7.1, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/* rast2 (skewed by 1, -1) */
 	rt_raster_set_skews(rast2, 1, -1);
 
-	rtn = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 8, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_fully_within_distance(rast1, 0, rast2, 0, 8, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -3580,7 +3580,7 @@ test_raster_intersects(void)
 	rt_band band1;
 	rt_band band2;
 	double nodata;
-	bool rtn;
+	bool success;
 	bool result;
 
 	/*
@@ -3602,10 +3602,10 @@ test_raster_intersects(void)
 	band1 = cu_add_band(rast1, PT_8BUI, 1, 0);
 	CU_ASSERT(band1 != NULL);
 	rt_band_set_nodata(band1, 0, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band1, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band1, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band1, &nodata);
 	CU_ASSERT_FALSE(nodata);
@@ -3628,20 +3628,20 @@ test_raster_intersects(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
-	rtn = rt_raster_intersects(rast1, -1, rast2, -1, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, -1, rast2, -1, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3655,10 +3655,10 @@ test_raster_intersects(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3672,11 +3672,11 @@ test_raster_intersects(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3690,12 +3690,12 @@ test_raster_intersects(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3709,13 +3709,13 @@ test_raster_intersects(void)
 						+-+-+
 								(2, 2)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -3731,13 +3731,13 @@ test_raster_intersects(void)
 	*/
 	rt_raster_set_offsets(rast2, 2, 0);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_NOT_EQUAL(result, 1);
 
 	/*
@@ -3754,13 +3754,13 @@ test_raster_intersects(void)
 	rt_raster_set_offsets(rast2, 0.1, 0.1);
 	rt_raster_set_scale(rast2, 0.4, 0.4);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3776,8 +3776,8 @@ test_raster_intersects(void)
 	*/
 	rt_raster_set_offsets(rast2, -0.1, 0.1);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -3802,21 +3802,21 @@ test_raster_intersects(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
 	rt_band_get_nodata(band2, &nodata);
 	CU_ASSERT_FALSE(nodata);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3834,18 +3834,18 @@ test_raster_intersects(void)
 	*/
 	rt_raster_set_offsets(rast2, -2, -2);
 
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 1, NULL);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3861,18 +3861,18 @@ test_raster_intersects(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3888,18 +3888,18 @@ test_raster_intersects(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/*
@@ -3915,18 +3915,18 @@ test_raster_intersects(void)
 						+-+-+-+
 									(1, 1)
 	*/
-	rtn = rt_band_set_pixel(band2, 0, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 0, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 0, NULL);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);
@@ -3941,32 +3941,32 @@ test_raster_intersects(void)
 	band2 = cu_add_band(rast2, PT_8BUI, 1, 0);
 	CU_ASSERT(band2 != NULL);
 	rt_band_set_nodata(band2, 0, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 0, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 1, 2, 3, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 0, 1, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 1, 2, NULL);
-	rtn = rt_band_set_pixel(band2, 2, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 0, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 0, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 0, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 1, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 1, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 1, 2, 3, NULL);
+	success = rt_band_set_pixel(band2, 2, 0, 1, NULL);
+	success = rt_band_set_pixel(band2, 2, 1, 2, NULL);
+	success = rt_band_set_pixel(band2, 2, 2, 3, NULL);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/* rast2 (skewed by -1, 1) */
 	rt_raster_set_skews(rast2, -1, 1);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	/* rast2 (skewed by 1, -1) */
 	rt_raster_set_skews(rast2, 1, -1);
 
-	rtn = rt_raster_intersects(rast1, 0, rast2, 0, &result);
-	CU_ASSERT_TRUE(rtn);
+	success = rt_raster_intersects(rast1, 0, rast2, 0, &result);
+	CU_ASSERT_TRUE(success);
 	CU_ASSERT_EQUAL(result, 1);
 
 	cu_free_raster(rast2);

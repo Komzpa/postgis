@@ -101,7 +101,7 @@ Datum RASTER_envelope(PG_FUNCTION_ARGS)
 	LWGEOM *geom = NULL;
 	GSERIALIZED* gser = NULL;
 	size_t gser_size;
-	bool err = true;
+	bool success = true;
 
 	if (PG_ARGISNULL(0))
 		PG_RETURN_NULL();
@@ -119,12 +119,12 @@ Datum RASTER_envelope(PG_FUNCTION_ARGS)
 		PG_RETURN_NULL();
 	}
 
-	err = rt_raster_get_envelope_geom(raster, &geom);
+	success = rt_raster_get_envelope_geom(raster, &geom);
 
 	rt_raster_destroy(raster);
 	PG_FREE_IF_COPY(pgraster, 0);
 
-	if (!(err))
+	if (!success)
 	{
 		elog(ERROR, "RASTER_envelope: Could not get raster's envelope");
 		PG_RETURN_NULL();
@@ -155,7 +155,7 @@ Datum RASTER_convex_hull(PG_FUNCTION_ARGS)
 	LWGEOM *geom = NULL;
 	GSERIALIZED* gser = NULL;
 	size_t gser_size;
-	bool err = true;
+	bool success = true;
 
 	bool minhull = FALSE;
 
@@ -182,7 +182,7 @@ Datum RASTER_convex_hull(PG_FUNCTION_ARGS)
 	}
 
 	if (!minhull)
-		err = rt_raster_get_convex_hull(raster, &geom);
+		success = rt_raster_get_convex_hull(raster, &geom);
 	else {
 		int nband = -1;
 
@@ -198,13 +198,13 @@ Datum RASTER_convex_hull(PG_FUNCTION_ARGS)
 			nband = nband - 1;
 		}
 
-		err = rt_raster_get_perimeter(raster, nband, &geom);
+		success = rt_raster_get_perimeter(raster, nband, &geom);
 	}
 
 	rt_raster_destroy(raster);
 	PG_FREE_IF_COPY(pgraster, 0);
 
-	if (!(err))
+	if (!success)
 	{
 		elog(ERROR, "RASTER_convex_hull: Could not get raster's convex hull");
 		PG_RETURN_NULL();
@@ -1024,7 +1024,7 @@ Datum RASTER_getPolygon(PG_FUNCTION_ARGS)
 	rt_raster raster = NULL;
 	int num_bands = 0;
 	int nband = 1;
-	bool err;
+	bool success;
 	LWMPOLY *surface = NULL;
 	GSERIALIZED *rtn = NULL;
 
@@ -1060,11 +1060,11 @@ Datum RASTER_getPolygon(PG_FUNCTION_ARGS)
 	}
 
 	/* get band surface */
-	err = rt_raster_surface(raster, nband - 1, &surface);
+	success = rt_raster_surface(raster, nband - 1, &surface);
 	rt_raster_destroy(raster);
 	PG_FREE_IF_COPY(pgraster, 0);
 
-	if (!(err))
+	if (!success)
 	{
 		elog(ERROR, "RASTER_getPolygon: Could not get raster band's surface");
 		PG_RETURN_NULL();
@@ -1113,7 +1113,7 @@ Datum RASTER_asRaster(PG_FUNCTION_ARGS)
 	int n = 0;
 	int i = 0;
 	int j = 0;
-	int haserr = 0;
+	bool success = true;
 
 	text *pixeltypetext = NULL;
 	char *pixeltype = NULL;
@@ -1474,7 +1474,7 @@ Datum RASTER_asRaster(PG_FUNCTION_ARGS)
 	POSTGIS_RT_DEBUGF(3, "RASTER_asRaster: grid (x, y) = %f, %f", gridw[0], gridw[1]);
 
 	/* check dependent variables */
-	haserr = 0;
+	success = true;
 	do {
 		/* only part of scale provided */
 		if (
@@ -1482,7 +1482,7 @@ Datum RASTER_asRaster(PG_FUNCTION_ARGS)
 			(scale_x != NULL && scale_y == NULL)
 		) {
 			elog(NOTICE, "Values must be provided for both X and Y of scale if one is specified");
-			haserr = 1;
+			success = false;
 			break;
 		}
 
@@ -1492,7 +1492,7 @@ Datum RASTER_asRaster(PG_FUNCTION_ARGS)
 			(dim_x != NULL && dim_y == NULL)
 		) {
 			elog(NOTICE, "Values must be provided for both width and height if one is specified");
-			haserr = 1;
+			success = false;
 			break;
 		}
 
@@ -1513,7 +1513,7 @@ Datum RASTER_asRaster(PG_FUNCTION_ARGS)
 			(dim_x == NULL && dim_y == NULL)
 		) {
 			elog(NOTICE, "Values must be provided for X and Y of scale or width and height");
-			haserr = 1;
+			success = false;
 			break;
 		}
 
@@ -1523,7 +1523,7 @@ Datum RASTER_asRaster(PG_FUNCTION_ARGS)
 			(ul_xw != NULL && ul_yw == NULL)
 		) {
 			elog(NOTICE, "Values must be provided for both X and Y when specifying the upper-left corner");
-			haserr = 1;
+			success = false;
 			break;
 		}
 
@@ -1533,7 +1533,7 @@ Datum RASTER_asRaster(PG_FUNCTION_ARGS)
 			(grid_xw != NULL && grid_yw == NULL)
 		) {
 			elog(NOTICE, "Values must be provided for both X and Y when specifying the alignment");
-			haserr = 1;
+			success = false;
 			break;
 		}
 
@@ -1550,7 +1550,7 @@ Datum RASTER_asRaster(PG_FUNCTION_ARGS)
 	}
 	while (0);
 
-	if (haserr) {
+	if (!success) {
 		if (pixtypes_len) pfree(pixtypes);
 		if (values_len) pfree(values);
 		if (nodatavals_len) {

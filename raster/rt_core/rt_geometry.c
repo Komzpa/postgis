@@ -789,7 +789,7 @@ rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env)
 	}
 	else {
 		rt_envelope rtenv;
-		bool err = true;
+		bool success = true;
 		POINTARRAY **rings = NULL;
 		LWPOLY* poly = NULL;
 
@@ -806,11 +806,11 @@ rt_raster_get_envelope_geom(rt_raster raster, LWGEOM **env)
 		}
 		pts = rings[0];
 
-		err = rt_raster_get_envelope(raster, &rtenv);
-		if (!(err))
+		success = rt_raster_get_envelope(raster, &rtenv);
+		if (!success)
 		{
 			rterror("rt_raster_get_envelope_geom: Could not get raster envelope");
-			return err;
+			return success;
 		}
 
 		/* build ring */

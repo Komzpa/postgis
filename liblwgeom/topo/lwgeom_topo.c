@@ -1073,15 +1073,10 @@ lwt_LineHaveNonBoundary2DIntersection(const LWLINE *line1, const LWLINE *line2)
  * @param myself the id of an edge to skip, if any
  *               (for ChangeEdgeGeom). Can use 0 for none.
  *
- * Return -1 on cross or error, 0 if everything is fine.
- * Note that before returning -1, lwerror is invoked...
+ * Return true on crossing or error, false if everything is fine.
  */
-static int
-_lwt_CheckEdgeCrossing(LWT_TOPOLOGY *topo,
-		       LWT_ELEMID start_node,
-		       LWT_ELEMID end_node,
-		       const LWLINE *geom,
-		       LWT_ELEMID myself)
+static bool
+_lwt_EdgeCrosses(LWT_TOPOLOGY *topo, LWT_ELEMID start_node, LWT_ELEMID end_node, const LWLINE *geom, LWT_ELEMID myself)
 {
 	uint64_t i, num_nodes, num_edges;
 	LWT_ISO_EDGE *edges;
@@ -1096,7 +1091,7 @@ _lwt_CheckEdgeCrossing(LWT_TOPOLOGY *topo,
 	if (num_nodes == UINT64_MAX)
 	{
 		PGTOPO_BE_ERROR();
-		return -1;
+		return true;
 	}
 	for (i = 0; i < num_nodes; ++i)
 	{
@@ -1116,7 +1111,7 @@ _lwt_CheckEdgeCrossing(LWT_TOPOLOGY *topo,
 			lwerror("Internal error: lwt_be_getNodeWithinBox2D returned node %" LWTFMT_ELEMID
 				" with no vertices",
 				node_id);
-			return -1;
+			return true;
 		}
 
 		getPoint2d_p(node->geom->point, 0, &p);
@@ -1127,7 +1122,7 @@ _lwt_CheckEdgeCrossing(LWT_TOPOLOGY *topo,
 			snprintf(locinfo, sizeof(locinfo), " at POINT(%.15g %.15g)", p.x, p.y);
 			_lwt_release_nodes(nodes, num_nodes);
 			lwerror("SQL/MM Spatial exception - geometry crosses a node%s", locinfo);
-			return -1;
+			return true;
 		}
 	}
 	if (nodes)
@@ -1140,7 +1135,7 @@ _lwt_CheckEdgeCrossing(LWT_TOPOLOGY *topo,
 	if (num_edges == UINT64_MAX)
 	{
 		PGTOPO_BE_ERROR();
-		return -1;
+		return true;
 	}
 	for (i = 0; i < num_edges; ++i)
 	{
@@ -1154,7 +1149,7 @@ _lwt_CheckEdgeCrossing(LWT_TOPOLOGY *topo,
 		{
 			_lwt_release_edges(edges, num_edges);
 			lwerror("Edge %" LWTFMT_ELEMID " has NULL geometry!", edge_id);
-			return -1;
+			return true;
 		}
 
 		/* check if the edge has a non-boundary-boundary intersection with our edge */
@@ -1168,7 +1163,7 @@ _lwt_CheckEdgeCrossing(LWT_TOPOLOGY *topo,
 				" at or near %s",
 				edge_id,
 				locinfo);
-			return -1;
+			return true;
 		}
 
 		LWDEBUGF(2, "Edge %" LWTFMT_ELEMID " analysis completed, it does no harm", edge_id);
@@ -1178,7 +1173,7 @@ _lwt_CheckEdgeCrossing(LWT_TOPOLOGY *topo,
 		_lwt_release_edges(edges, num_edges);
 	/* would be NULL if num_edges was 0 */
 
-	return 0;
+	return false;
 }
 
 LWT_ELEMID
@@ -1293,7 +1288,7 @@ lwt_AddIsoEdge(LWT_TOPOLOGY *topo, LWT_ELEMID startNode, LWT_ELEMID endNode, con
 
 	if (!skipISOChecks)
 	{
-		if (_lwt_CheckEdgeCrossing(topo, startNode, endNode, geom, 0))
+		if (_lwt_EdgeCrosses(topo, startNode, endNode, geom, 0))
 		{
 			/* would have called lwerror already, leaking :( */
 			return -1;
@@ -3137,7 +3132,7 @@ _lwt_AddEdge(LWT_TOPOLOGY *topo, LWT_ELEMID start_node, LWT_ELEMID end_node, LWL
 		if (num_nodes)
 			_lwt_release_nodes(endpoints, num_nodes);
 
-		if (_lwt_CheckEdgeCrossing(topo, start_node, end_node, geom, 0))
+		if (_lwt_EdgeCrosses(topo, start_node, end_node, geom, 0))
 			return -1;
 
 	} /* ! skipChecks */
@@ -4084,7 +4079,7 @@ lwt_ChangeEdgeGeom(LWT_TOPOLOGY *topo, LWT_ELEMID edge_id, LWLINE *geom)
 		}
 	}
 
-	if (_lwt_CheckEdgeCrossing(topo, oldedge->start_node, oldedge->end_node, geom, edge_id))
+	if (_lwt_EdgeCrosses(topo, oldedge->start_node, oldedge->end_node, geom, edge_id))
 	{
 		/* would have called lwerror already, leaking :( */
 		_lwt_release_edges(oldedge, 1);
@@ -5947,12 +5942,12 @@ _lwt_GetEqualEdge(LWT_TOPOLOGY *topo, LWLINE *edge, int *forward)
  * TODO: check that the motion range does not contain any node
  *
  */
-static int
-_lwt_SnapEdge_checkMotion(LWT_TOPOLOGY *topo,
-			  const LWCOLLECTION *splitC,
-			  const LWT_ISO_EDGE *edge,
-			  LWT_ISO_EDGE *existingEdge,
-			  const LWT_NODE_EDGES *splitNodeEdges)
+static bool
+_lwt_SnapEdgeMotionIsInvalid(LWT_TOPOLOGY *topo,
+			     const LWCOLLECTION *splitC,
+			     const LWT_ISO_EDGE *edge,
+			     LWT_ISO_EDGE *existingEdge,
+			     const LWT_NODE_EDGES *splitNodeEdges)
 {
 	// build the motion range shape: splitC->geoms[0] + splitC->geoms[1] - edge->geom
 	POINTARRAY *motionRange = ptarray_clone_deep(lwgeom_as_lwline(splitC->geoms[0])->points);
@@ -5989,8 +5984,9 @@ _lwt_SnapEdge_checkMotion(LWT_TOPOLOGY *topo,
 			motionPolyG = LWGEOM2GEOS(motionPoly, 0);
 			if (!motionPolyG)
 			{
+				lwgeom_free(motionPoly);
 				lwerror("Could not convert edge geometry to GEOS: %s", lwgeom_geos_errmsg);
-				return -1;
+				return true;
 			}
 		}
 		eg = LWGEOM2GEOS(lwline_as_lwgeom(e->geom), 0);
@@ -5999,7 +5995,7 @@ _lwt_SnapEdge_checkMotion(LWT_TOPOLOGY *topo,
 			GEOSGeom_destroy(motionPolyG);
 			lwgeom_free(motionPoly);
 			lwerror("Could not convert edge geometry to GEOS: %s", lwgeom_geos_errmsg);
-			return -1;
+			return true;
 		}
 
 		char *relate = GEOSRelate(motionPolyG, eg);
@@ -6009,7 +6005,7 @@ _lwt_SnapEdge_checkMotion(LWT_TOPOLOGY *topo,
 			GEOSGeom_destroy(motionPolyG);
 			lwgeom_free(motionPoly);
 			lwerror("Relate error: %s", lwgeom_geos_errmsg);
-			return -1;
+			return true;
 		}
 
 		int match = GEOSRelatePatternMatch(relate, "FF*F*****");
@@ -6019,7 +6015,7 @@ _lwt_SnapEdge_checkMotion(LWT_TOPOLOGY *topo,
 			GEOSGeom_destroy(motionPolyG);
 			lwgeom_free(motionPoly);
 			lwerror("RelateMatch error: %s", lwgeom_geos_errmsg);
-			return -1;
+			return true;
 		}
 		if (!match)
 		{
@@ -6028,7 +6024,7 @@ _lwt_SnapEdge_checkMotion(LWT_TOPOLOGY *topo,
 			lwerror("snapping edge %" LWTFMT_ELEMID " to new node moves it past edge %" LWTFMT_ELEMID,
 				edge->edge_id,
 				e->edge_id);
-			return -1;
+			return true;
 		}
 	}
 	if (motionPolyG)
@@ -6036,7 +6032,7 @@ _lwt_SnapEdge_checkMotion(LWT_TOPOLOGY *topo,
 
 	lwgeom_free(motionPoly);
 
-	return 0;
+	return false;
 }
 
 static int
@@ -6262,7 +6258,15 @@ _lwt_SnapEdgeToExistingNode(LWT_TOPOLOGY *topo,
 			splitNodeNewEdgeOutgoing = 0;
 		}
 
-		_lwt_SnapEdge_checkMotion(topo, splitC, edge, existingEdge, splitNodeEdges);
+		if (_lwt_SnapEdgeMotionIsInvalid(topo, splitC, edge, existingEdge, splitNodeEdges))
+		{
+			lwt_nodeEdges_release(splitNodeEdges);
+			lwt_nodeEdges_release(lastNodeEdges);
+			lwt_nodeEdges_release(firstNodeEdges);
+			lwgeom_free(splitE);
+			lwgeom_free(snapE);
+			return -1;
+		}
 
 		LWDEBUGF(1,
 			 "Existing edge %" LWTFMT_ELEMID " (post-modEdgeSplit) next_right:%" LWTFMT_ELEMID
@@ -6809,7 +6813,16 @@ _lwt_SnapEdgeToExistingNode(LWT_TOPOLOGY *topo,
 		lwt_edgeEndStar_addEdge(nodeStar, &updatedEdge);
 		lwt_edgeEndStar_addEdge(nodeStar, &newEdge);
 
-		_lwt_SnapEdge_checkMotion(topo, splitC, edge, NULL, splitNodeEdges);
+		if (_lwt_SnapEdgeMotionIsInvalid(topo, splitC, edge, NULL, splitNodeEdges))
+		{
+			lwt_edgeEndStar_release(nodeStar);
+			lwt_nodeEdges_release(splitNodeEdges);
+			lwt_nodeEdges_release(lastNodeEdges);
+			lwt_nodeEdges_release(firstNodeEdges);
+			lwgeom_free(splitE);
+			lwgeom_free(snapE);
+			return -1;
+		}
 
 		/* There cannot be anything in the middle of the two components,
 		 * so both sides will give the same nextCCW and same nextCW */

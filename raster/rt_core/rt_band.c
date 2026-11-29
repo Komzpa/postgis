@@ -609,7 +609,7 @@ rt_band_load_offline_data(rt_band band)
 	rt_raster _rast = NULL;
 	rt_band _band = NULL;
 	bool aligned = false;
-	bool err = true;
+	bool success = true;
 
 	assert(band != NULL);
 	assert(band->raster != NULL);
@@ -676,10 +676,10 @@ rt_band_load_offline_data(rt_band band)
 	_rast = rt_raster_new(1, 1);
 	rt_raster_set_geotransform_matrix(_rast, ogt);
 	rt_raster_set_srid(_rast, band->raster->srid);
-	err = rt_raster_same_alignment(band->raster, _rast, &aligned, NULL);
+	success = rt_raster_same_alignment(band->raster, _rast, &aligned, NULL);
 	rt_raster_destroy(_rast);
 
-	if (!(err))
+	if (!success)
 	{
 		rterror("rt_band_load_offline_data: Could not test alignment of in-db representation of out-db raster");
 		GDALClose(hdsSrc);
@@ -1530,8 +1530,7 @@ rt_band_get_pixel_bilinear(rt_band band, double xr, double yr, double *r_value, 
 			}
 			else
 			{
-				bool err = rt_band_get_pixel(band, xij, yij, &value, &nodata);
-				if (!(err))
+				if (!rt_band_get_pixel(band, xij, yij, &value, &nodata))
 					nodata = true;
 			}
 			x[i][j] = xij;
@@ -2057,7 +2056,6 @@ rt_band_get_pixel_of_value(rt_band band, int exclude_nodata_value, double *searc
 	int y;
 	int i;
 	double pixval;
-	bool err;
 	uint32_t count = 0;
 	bool isnodata = false;
 	bool isequal = 0;
@@ -2082,8 +2080,7 @@ rt_band_get_pixel_of_value(rt_band band, int exclude_nodata_value, double *searc
 	{
 		for (y = 0; y < band->height; y++)
 		{
-			err = rt_band_get_pixel(band, x, y, &pixval, &isnodata);
-			if (!(err))
+			if (!rt_band_get_pixel(band, x, y, &pixval, &isnodata))
 			{
 				rterror("rt_band_get_pixel_of_value: Cannot get band pixel");
 				rtdealloc(*pixels);
@@ -2169,7 +2166,6 @@ bool
 rt_band_check_is_nodata(rt_band band)
 {
 	int i, j;
-	bool err;
 	bool pixel_isnodata = false;
 	double pxValue;
 
@@ -2190,8 +2186,7 @@ rt_band_check_is_nodata(rt_band band)
 	{
 		for (j = 0; j < band->height; j++)
 		{
-			err = rt_band_get_pixel(band, i, j, &pxValue, &pixel_isnodata);
-			if (!(err))
+			if (!rt_band_get_pixel(band, i, j, &pxValue, &pixel_isnodata))
 			{
 				rterror("rt_band_check_is_nodata: Cannot get band pixel");
 				return false;

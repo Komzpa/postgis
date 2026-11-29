@@ -1145,24 +1145,24 @@ RASTER_nMapAlgebra(PG_FUNCTION_ARGS)
 
 	/* pass everything to iterator */
 	success = rt_raster_iterator(itrset,
-				   arg->numraster,
-				   arg->extenttype,
-				   arg->cextent,
-				   arg->pixtype,
-				   arg->hasnodata,
-				   arg->nodataval,
-				   arg->distance[0],
-				   arg->distance[1],
-				   arg->mask,
-				   &(arg->callback),
-				   rtpg_nmapalgebra_callback,
-				   &raster);
+				     arg->numraster,
+				     arg->extenttype,
+				     arg->cextent,
+				     arg->pixtype,
+				     arg->hasnodata,
+				     arg->nodataval,
+				     arg->distance[0],
+				     arg->distance[1],
+				     arg->mask,
+				     &(arg->callback),
+				     rtpg_nmapalgebra_callback,
+				     &raster);
 
 	/* cleanup */
 	pfree(itrset);
 	rtpg_nmapalgebra_arg_destroy(arg);
 
-	if (!(success))
+	if (!success)
 	{
 		elog(ERROR, "RASTER_nMapAlgebra: Could not run raster iterator function");
 		PG_RETURN_NULL();
@@ -1387,7 +1387,7 @@ rtpg_nmapalgebraexpr_callback(rt_iterator_arg arg, void *userarg, double *value,
 	{
 		Datum values[12];
 		char nulls[12];
-		int err = 0;
+		int spi_result = 0;
 
 		TupleDesc tupdesc;
 		SPITupleTable *tuptable = NULL;
@@ -1480,8 +1480,8 @@ rtpg_nmapalgebraexpr_callback(rt_iterator_arg arg, void *userarg, double *value,
 		}
 
 		/* run prepared plan */
-		err = SPI_execute_plan(plan, values, nulls, TRUE, 1);
-		if (err != SPI_OK_SELECT || SPI_tuptable == NULL || SPI_processed != 1)
+		spi_result = SPI_execute_plan(plan, values, nulls, TRUE, 1);
+		if (spi_result != SPI_OK_SELECT || !SPI_tuptable || SPI_processed != 1)
 		{
 			elog(ERROR,
 			     "rtpg_nmapalgebraexpr_callback: Unexpected error when running prepared statement %d",
@@ -1556,7 +1556,9 @@ RASTER_nMapAlgebraExpr(PG_FUNCTION_ARGS)
 	int k = 0;
 
 	uint32_t numraster = 0;
-	int err = 0;
+	int spi_result = 0;
+	bool nothing_to_do = false;
+	bool success = false;
 	uint32_t allnull = 0;
 	uint32_t allempty = 0;
 	uint32_t noband = 0;
@@ -1669,20 +1671,20 @@ RASTER_nMapAlgebraExpr(PG_FUNCTION_ARGS)
 		arg->callback.nodatanodata.val = PG_GETARG_FLOAT8(6);
 	}
 
-	err = 0;
+	nothing_to_do = false;
 	/* all rasters are empty, return empty raster */
 	if (allempty == arg->bandarg->numraster)
 	{
 		elog(NOTICE, "All input rasters are empty. Returning empty raster");
-		err = 1;
+		nothing_to_do = true;
 	}
 	/* all rasters don't have indicated band, return empty raster */
 	else if (noband == arg->bandarg->numraster)
 	{
 		elog(NOTICE, "All input rasters do not have bands at indicated indexes. Returning empty raster");
-		err = 1;
+		nothing_to_do = true;
 	}
-	if (err)
+	if (nothing_to_do)
 	{
 		rtpg_nmapalgebraexpr_arg_destroy(arg);
 
@@ -1825,10 +1827,10 @@ RASTER_nMapAlgebraExpr(PG_FUNCTION_ARGS)
 		else
 		{
 			POSTGIS_RT_DEBUGF(3, "expression parameter %d has no args, simply executing", exprpos[i]);
-			err = SPI_execute(sql, TRUE, 0);
+			spi_result = SPI_execute(sql, TRUE, 0);
 			pfree(sql);
 
-			if (err != SPI_OK_SELECT || SPI_tuptable == NULL || SPI_processed != 1)
+			if (spi_result != SPI_OK_SELECT || !SPI_tuptable || SPI_processed != 1)
 			{
 				rtpg_nmapalgebraexpr_arg_destroy(arg);
 				SPI_finish();
@@ -1932,7 +1934,7 @@ RASTER_nMapAlgebraExpr(PG_FUNCTION_ARGS)
 	}
 
 	/* pass everything to iterator */
-	err = rt_raster_iterator(itrset,
+	success = rt_raster_iterator(itrset,
 				 numraster,
 				 arg->bandarg->extenttype,
 				 arg->bandarg->cextent,
@@ -1949,7 +1951,7 @@ RASTER_nMapAlgebraExpr(PG_FUNCTION_ARGS)
 	pfree(itrset);
 	rtpg_nmapalgebraexpr_arg_destroy(arg);
 
-	if (!(err))
+	if (!success)
 	{
 		SPI_finish();
 		elog(ERROR, "RASTER_nMapAlgebraExpr: Could not run raster iterator function");
@@ -2991,19 +2993,19 @@ RASTER_union_transfn(PG_FUNCTION_ARGS)
 
 				/* run iterator for extent of input raster */
 				success = rt_raster_iterator(itrset,
-							   2,
-							   ET_LAST,
-							   NULL,
-							   pixtype,
-							   hasnodata,
-							   nodataval,
-							   0,
-							   0,
-							   NULL,
-							   &utype,
-							   rtpg_union_callback,
-							   &_raster);
-				if (!(success))
+							     2,
+							     ET_LAST,
+							     NULL,
+							     pixtype,
+							     hasnodata,
+							     nodataval,
+							     0,
+							     0,
+							     NULL,
+							     &utype,
+							     rtpg_union_callback,
+							     &_raster);
+				if (!success)
 				{
 
 					pfree(itrset);
@@ -3101,20 +3103,20 @@ RASTER_union_transfn(PG_FUNCTION_ARGS)
 
 				/* pass everything to iterator */
 				success = rt_raster_iterator(itrset,
-							   2,
-							   ET_UNION,
-							   NULL,
-							   pixtype,
-							   hasnodata,
-							   nodataval,
-							   0,
-							   0,
-							   NULL,
-							   &utype,
-							   rtpg_union_callback,
-							   &_raster);
+							     2,
+							     ET_UNION,
+							     NULL,
+							     pixtype,
+							     hasnodata,
+							     nodataval,
+							     0,
+							     0,
+							     NULL,
+							     &utype,
+							     rtpg_union_callback,
+							     &_raster);
 
-				if (!(success))
+				if (!success)
 				{
 
 					pfree(itrset);
@@ -3231,37 +3233,37 @@ RASTER_union_finalfn(PG_FUNCTION_ARGS)
 			if (iwr->bandarg[i].uniontype == UT_MEAN)
 			{
 				success = rt_raster_iterator(itrset,
-							   2,
-							   ET_UNION,
-							   NULL,
-							   pixtype,
-							   hasnodata,
-							   nodataval,
-							   0,
-							   0,
-							   NULL,
-							   NULL,
-							   rtpg_union_mean_callback,
-							   &_raster);
+							     2,
+							     ET_UNION,
+							     NULL,
+							     pixtype,
+							     hasnodata,
+							     nodataval,
+							     0,
+							     0,
+							     NULL,
+							     NULL,
+							     rtpg_union_mean_callback,
+							     &_raster);
 			}
 			else if (iwr->bandarg[i].uniontype == UT_RANGE)
 			{
 				success = rt_raster_iterator(itrset,
-							   2,
-							   ET_UNION,
-							   NULL,
-							   pixtype,
-							   hasnodata,
-							   nodataval,
-							   0,
-							   0,
-							   NULL,
-							   NULL,
-							   rtpg_union_range_callback,
-							   &_raster);
+							     2,
+							     ET_UNION,
+							     NULL,
+							     pixtype,
+							     hasnodata,
+							     nodataval,
+							     0,
+							     0,
+							     NULL,
+							     NULL,
+							     rtpg_union_range_callback,
+							     &_raster);
 			}
 
-			if (!(success))
+			if (!success)
 			{
 				pfree(itrset);
 				rtpg_union_arg_destroy(iwr);
@@ -5748,13 +5750,13 @@ RASTER_mapAlgebraExpr(PG_FUNCTION_ARGS)
 	{
 		for (y = 0; y < height; y++)
 		{
-			ret = rt_band_get_pixel(band, x, y, &r, NULL);
+			bool success = rt_band_get_pixel(band, x, y, &r, NULL);
 
 			/**
 			 * We compute a value only for the withdata value pixel since the
 			 * nodata value has already been set by the first optimization
 			 **/
-			if ((ret) && FLT_NEQ(r, newnodatavalue))
+			if (success && FLT_NEQ(r, newnodatavalue))
 			{
 				if (skipcomputation == 0)
 				{
@@ -5911,7 +5913,6 @@ RASTER_mapAlgebraFct(PG_FUNCTION_ARGS)
 	double newinitialvalue = 0.0;
 	double newval = 0.0;
 	rt_pixtype newpixeltype;
-	int ret = -1;
 	Oid oid;
 	FmgrInfo cbinfo;
 	LOCAL_FCINFO(cbdata, 3);
@@ -6272,13 +6273,13 @@ RASTER_mapAlgebraFct(PG_FUNCTION_ARGS)
 	{
 		for (y = 0; y < height; y++)
 		{
-			ret = rt_band_get_pixel(band, x, y, &r, NULL);
+			bool success = rt_band_get_pixel(band, x, y, &r, NULL);
 
 			/**
 			 * We compute a value only for the withdata value pixel since the
 			 * nodata value has already been set by the first optimization
 			 **/
-			if ((ret))
+			if (success)
 			{
 				if (FLT_EQ(r, newnodatavalue))
 				{
@@ -6373,7 +6374,6 @@ RASTER_mapAlgebraFctNgb(PG_FUNCTION_ARGS)
 	double newinitialvalue = 0.0;
 	double newval = 0.0;
 	rt_pixtype newpixeltype;
-	int ret = -1;
 	Oid oid;
 	FmgrInfo cbinfo;
 	LOCAL_FCINFO(cbdata, 3);
@@ -6867,8 +6867,8 @@ RASTER_mapAlgebraFctNgb(PG_FUNCTION_ARGS)
 			pixelreplace = false;
 			if (valuereplace)
 			{
-				ret = rt_band_get_pixel(band, x, y, &rpix, NULL);
-				if ((ret) && FLT_NEQ(rpix, newnodatavalue))
+				bool success = rt_band_get_pixel(band, x, y, &rpix, NULL);
+				if (success && FLT_NEQ(rpix, newnodatavalue))
 				{
 					pixelreplace = true;
 				}
@@ -6877,8 +6877,8 @@ RASTER_mapAlgebraFctNgb(PG_FUNCTION_ARGS)
 			{
 				for (v = y - ngbheight; v <= y + ngbheight; v++)
 				{
-					ret = rt_band_get_pixel(band, u, v, &r, NULL);
-					if ((ret))
+					bool success = rt_band_get_pixel(band, u, v, &r, NULL);
+					if (success)
 					{
 						if (FLT_NEQ(r, newnodatavalue))
 						{
@@ -7080,8 +7080,10 @@ RASTER_mapAlgebra2(PG_FUNCTION_ARGS)
 	uint32_t y = 0;
 	int _x = 0;
 	int _y = 0;
-	int err;
+	int spi_result;
 	bool aligned = 0;
+	int function_signature_error = 0;
+	bool success = false;
 	int len = 0;
 
 	POSTGIS_RT_DEBUG(3, "Starting RASTER_mapAlgebra2");
@@ -7295,8 +7297,8 @@ RASTER_mapAlgebra2(PG_FUNCTION_ARGS)
 	POSTGIS_RT_DEBUGF(3, "extenttype: %d %s", extenttype, extenttypename);
 
 	/* computed raster from extent type */
-	err = rt_raster_from_two_rasters(_rast[0], _rast[1], extenttype, &raster, _offset);
-	if (!(err))
+	success = rt_raster_from_two_rasters(_rast[0], _rast[1], extenttype, &raster, _offset);
+	if (!success)
 	{
 		for (k = 0; k < set_count; k++)
 		{
@@ -7744,8 +7746,8 @@ RASTER_mapAlgebra2(PG_FUNCTION_ARGS)
 				/* no args, just execute query */
 				else
 				{
-					err = SPI_execute(sql, TRUE, 0);
-					if (err != SPI_OK_SELECT || SPI_tuptable == NULL || SPI_processed != 1)
+					spi_result = SPI_execute(sql, TRUE, 0);
+					if (spi_result != SPI_OK_SELECT || !SPI_tuptable || SPI_processed != 1)
 					{
 
 						pfree(sql);
@@ -7838,15 +7840,15 @@ RASTER_mapAlgebra2(PG_FUNCTION_ARGS)
 			fmgr_info(ufc_noid, &ufl_info);
 
 			/* function cannot return set */
-			err = 0;
+			function_signature_error = 0;
 			if (ufl_info.fn_retset)
 			{
-				err = 1;
+				function_signature_error = 1;
 			}
 			/* function should have correct # of args */
 			else if (ufl_info.fn_nargs < 3 || ufl_info.fn_nargs > 4)
 			{
-				err = 2;
+				function_signature_error = 2;
 			}
 
 			/*
@@ -7854,7 +7856,7 @@ RASTER_mapAlgebra2(PG_FUNCTION_ARGS)
 					should be able to use get_fn_expr_argtype() of fmgr.c
 			*/
 
-			if (err > 0)
+			if (function_signature_error > 0)
 			{
 				for (k = 0; k < set_count; k++)
 				{
@@ -7865,7 +7867,7 @@ RASTER_mapAlgebra2(PG_FUNCTION_ARGS)
 				}
 				rt_raster_destroy(raster);
 
-				if (err > 1)
+				if (function_signature_error > 1)
 					elog(
 					    ERROR,
 					    "RASTER_mapAlgebra2: Function provided must have three or four input parameters");
@@ -7967,8 +7969,7 @@ RASTER_mapAlgebra2(PG_FUNCTION_ARGS)
 					else if (!_isempty[i] && (_x >= 0 && _x < _dim[i][0]) &&
 						 (_y >= 0 && _y < _dim[i][1]))
 					{
-						err = rt_band_get_pixel(_band[i], _x, _y, &(_pixel[i]), &isnodata);
-						if (!(err))
+						if (!rt_band_get_pixel(_band[i], _x, _y, &(_pixel[i]), &isnodata))
 						{
 
 							if (calltype == TEXTOID)
@@ -8096,8 +8097,8 @@ RASTER_mapAlgebra2(PG_FUNCTION_ARGS)
 						}
 
 						/* run prepared plan */
-						err = SPI_execute_plan(spi_plan[i], values, nulls, TRUE, 1);
-						if (err != SPI_OK_SELECT || SPI_tuptable == NULL || SPI_processed != 1)
+						spi_result = SPI_execute_plan(spi_plan[i], values, nulls, TRUE, 1);
+						if (spi_result != SPI_OK_SELECT || !SPI_tuptable || SPI_processed != 1)
 						{
 
 							for (k = 0; k < spi_count; k++)

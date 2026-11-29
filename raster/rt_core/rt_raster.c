@@ -717,11 +717,9 @@ bool
 rt_raster_geopoint_to_cell(rt_raster raster, double xw, double yw, double *xr, double *yr, double *igt)
 {
 	double rnd = 0;
-	bool err;
 
-	err = rt_raster_geopoint_to_rasterpoint(raster, xw, yw, xr, yr, igt);
-	if (!(err))
-		return err;
+	if (!rt_raster_geopoint_to_rasterpoint(raster, xw, yw, xr, yr, igt))
+		return false;
 
 	rnd = ROUND(*xr, 0);
 	if (FLT_EQ(rnd, *xr))
@@ -798,7 +796,6 @@ bool
 rt_raster_get_envelope(rt_raster raster, rt_envelope *env)
 {
 	int i;
-	bool rtn;
 	int set = 0;
 	double _r[2] = {0.};
 	double _w[2] = {0.};
@@ -831,8 +828,7 @@ rt_raster_get_envelope(rt_raster raster, rt_envelope *env)
 			break;
 		}
 
-		rtn = rt_raster_cell_to_geopoint(raster, _r[0], _r[1], &(_w[0]), &(_w[1]), _gt);
-		if (!(rtn))
+		if (!rt_raster_cell_to_geopoint(raster, _r[0], _r[1], &(_w[0]), &(_w[1]), _gt))
 		{
 			rterror("rt_raster_get_envelope: Could not compute spatial coordinates for raster pixel");
 			return false;
@@ -1269,7 +1265,6 @@ rt_raster_copy_to_geometry(rt_raster raster,
 	LWPOINTITERATOR *it;
 	POINT4D p;
 	double igt[6] = {0};
-	bool err;
 	rt_band band = NULL;
 	double nodatavalue = 0.0;
 
@@ -1316,14 +1311,11 @@ rt_raster_copy_to_geometry(rt_raster raster,
 		lwpointiterator_peek(it, &p);
 
 		/* Convert X/Y world coordinates into raster coordinates */
-		err = rt_raster_geopoint_to_rasterpoint(raster, p.x, p.y, &xr, &yr, igt);
-		if (!(err))
+		if (!rt_raster_geopoint_to_rasterpoint(raster, p.x, p.y, &xr, &yr, igt))
 			continue;
 
 		/* Read the raster value for this point */
-		err = rt_band_get_pixel_resample(band, xr, yr, resample, &value, &nodata);
-
-		if (!(err))
+		if (!rt_band_get_pixel_resample(band, xr, yr, resample, &value, &nodata))
 		{
 			value = NAN;
 		}

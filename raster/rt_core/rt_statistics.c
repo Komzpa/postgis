@@ -117,7 +117,7 @@ rt_band_get_summary_stats(
 	uint32_t z = 0;
 	uint32_t offset = 0;
 	uint32_t diff = 0;
-	bool rtn;
+	bool success;
 	int hasnodata = FALSE;
 	double nodata = 0;
 	double *values = NULL;
@@ -280,9 +280,9 @@ rt_band_get_summary_stats(
 			RASTER_DEBUGF(5, "(x, y, z) = (%u, %lld, %u)", x, y, z);
 			if (y >= band->height || z > sample_per) break;
 
-			rtn = rt_band_get_pixel(band, x, y, &value, &isnodata);
+			success = rt_band_get_pixel(band, x, y, &value, &isnodata);
 
-			if ((rtn) && (!exclude_nodata_value || (exclude_nodata_value && !isnodata)))
+			if ((success) && (!exclude_nodata_value || (exclude_nodata_value && !isnodata)))
 			{
 
 				/* inc_vals set, collect pixel values */
@@ -1049,7 +1049,7 @@ rt_band_get_quantiles_stream(
 	uint32_t sample_size = 0;
 	uint32_t sample_per = 0;
 	uint32_t sample_int = 0;
-	bool status;
+	bool success;
 
 	RASTER_DEBUG(3, "starting");
 
@@ -1195,10 +1195,10 @@ rt_band_get_quantiles_stream(
 			RASTER_DEBUGF(5, "(x, y, z) = (%u, %lld, %u)", x, y, z);
 			if (y >= band->height || z > sample_per) break;
 
-			status = rt_band_get_pixel(band, x, y, &value, &isnodata);
+			success = rt_band_get_pixel(band, x, y, &value, &isnodata);
 
 			j++;
-			if ((status) && (!exclude_nodata_value || (exclude_nodata_value && !isnodata)))
+			if ((success) && (!exclude_nodata_value || (exclude_nodata_value && !isnodata)))
 			{
 
 				/* process each quantile */
@@ -1622,7 +1622,7 @@ rt_band_get_value_count(
 
 	uint32_t x = 0;
 	uint32_t y = 0;
-	bool rtn;
+	bool success;
 	double pxlval;
 	bool isnodata = false;
 	double rpxlval;
@@ -1786,10 +1786,10 @@ rt_band_get_value_count(
 
 	for (x = 0; x < band->width; x++) {
 		for (y = 0; y < band->height; y++) {
-			rtn = rt_band_get_pixel(band, x, y, &pxlval, &isnodata);
+			success = rt_band_get_pixel(band, x, y, &pxlval, &isnodata);
 
 			/* error getting value, continue */
-			if (!(rtn))
+			if (!success)
 				continue;
 
 			if (!exclude_nodata_value || (exclude_nodata_value && !isnodata)) {

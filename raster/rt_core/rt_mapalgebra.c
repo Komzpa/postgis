@@ -83,7 +83,7 @@ rt_band_reclass(rt_band srcband,
 	double src_nodataval = 0.0;
 	bool isnodata = false;
 
-	bool rtn;
+	bool success;
 	uint32_t x;
 	uint32_t y;
 	int i;
@@ -132,10 +132,10 @@ rt_band_reclass(rt_band srcband,
 	{
 		for (y = 0; y < height; y++)
 		{
-			rtn = rt_band_get_pixel(srcband, x, y, &ov, &isnodata);
+			success = rt_band_get_pixel(srcband, x, y, &ov, &isnodata);
 
 			/* error getting value, skip */
-			if (!(rtn))
+			if (!success)
 			{
 				RASTER_DEBUGF(3, "Cannot get value at %d, %d", x, y);
 				continue;
@@ -894,7 +894,8 @@ rt_raster_iterator(rt_iterator itrset,
 	rt_pixel npixels;
 
 	int i = 0;
-	int64_t status = 0;
+	int callback_result = 0;
+	bool success;
 	int inextent = 0;
 	int x = 0;
 	int y = 0;
@@ -1115,10 +1116,10 @@ rt_raster_iterator(rt_iterator itrset,
 			if (_param->isempty[i])
 				continue;
 
-			status = rt_raster_from_two_rasters(rtnrast, _param->raster[i], extenttype, &rast, NULL);
+			success = rt_raster_from_two_rasters(rtnrast, _param->raster[i], extenttype, &rast, NULL);
 			rtdealloc(rtnrast);
 
-			if (rast == NULL || !(status))
+			if (!rast || !success)
 			{
 				rterror("rt_raster_iterator: Could not compute %s extent of rasters",
 					extenttype == ET_UNION ? "union" : "intersection");
@@ -1295,9 +1296,9 @@ rt_raster_iterator(rt_iterator itrset,
 		if (_param->isempty[i])
 			continue;
 
-		status = rt_raster_from_two_rasters(rtnrast, _param->raster[i], ET_FIRST, &rast, offset);
+		success = rt_raster_from_two_rasters(rtnrast, _param->raster[i], ET_FIRST, &rast, offset);
 		rtdealloc(rast);
-		if (!(status))
+		if (!success)
 		{
 			rterror("rt_raster_iterator: Could not compute raster offsets");
 
@@ -1441,19 +1442,19 @@ rt_raster_iterator(rt_iterator itrset,
 				RASTER_DEBUGF(4, "value, nodata: %f, %d", value, npixels[pixel_count - 1].nodata);
 
 				/* convert set of rt_pixel to 2D array */
-				status = rt_pixel_set_to_array(npixels,
-							       pixel_count,
-							       mask,
-							       x,
-							       y,
-							       distancex,
-							       distancey,
-							       &(_param->arg->values[i]),
-							       &(_param->arg->nodata[i]),
-							       NULL,
-							       NULL);
+				success = rt_pixel_set_to_array(npixels,
+								pixel_count,
+								mask,
+								x,
+								y,
+								distancex,
+								distancey,
+								&(_param->arg->values[i]),
+								&(_param->arg->nodata[i]),
+								NULL,
+								NULL);
 				rtdealloc(npixels);
-				if (!(status))
+				if (!success)
 				{
 					rterror("rt_raster_iterator: Could not create 2D array of neighborhood");
 
@@ -1469,14 +1470,14 @@ rt_raster_iterator(rt_iterator itrset,
 			RASTER_DEBUG(4, "calling callback function");
 			value = 0;
 			nodata = false;
-			status = callback(_param->arg, userarg, &value, &nodata);
+			callback_result = callback(_param->arg, userarg, &value, &nodata);
 
 			/* free memory from callback */
 			if (!single_pixel_path)
 				_rti_iterator_arg_callback_clean(_param);
 
 			/* handle callback status */
-			if (status == 0)
+			if (callback_result == 0)
 			{
 				rterror("rt_raster_iterator: Callback function returned an error");
 

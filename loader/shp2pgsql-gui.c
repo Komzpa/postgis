@@ -1129,7 +1129,7 @@ free_dumper_config(SHPDUMPERCONFIG *config)
 
 /* Validate a single DBF column type against a PostgreSQL type: return either TRUE or FALSE depending
    upon whether or not the type is (broadly) compatible */
-static int
+static bool
 validate_shape_column_against_pg_column(int dbf_fieldtype, char *pg_fieldtype)
 {
 	switch (dbf_fieldtype)
@@ -1137,36 +1137,36 @@ validate_shape_column_against_pg_column(int dbf_fieldtype, char *pg_fieldtype)
 		case FTString:
 			/* Only varchar */
 			if (!strcmp(pg_fieldtype, "varchar"))
-				return -1;
+				return true;
 			break;
 
 		case FTDate:
 			/* Only date */
 			if (!strcmp(pg_fieldtype, "date"))
-				return -1;
+				return true;
 			break;
 
 		case FTInteger:
 			/* Tentatively allow int2, int4 and numeric */
 			if (!strcmp(pg_fieldtype, "int2") || !strcmp(pg_fieldtype, "int4") || !strcmp(pg_fieldtype, "numeric"))
-				return -1;
+				return true;
 			break;
 
 		case FTDouble:
 			/* Only float8/numeric */
 			if (!strcmp(pg_fieldtype, "float8") || !strcmp(pg_fieldtype, "numeric"))
-				return -1;
+				return true;
 			break;
 
 		case FTLogical:
 			/* Only boolean */
 			if (!strcmp(pg_fieldtype, "boolean"))
-				return -1;
+				return true;
 			break;
 	}
 
 	/* Otherwise we can't guarantee this (but this is just a warning anyway) */
-	return 0;
+	return false;
 }
 
 /* Validate column compatibility for the given loader configuration against the table/column
@@ -1178,7 +1178,7 @@ validate_remote_loader_columns(SHPLOADERCONFIG *config, PGresult *result)
 	SHPLOADERSTATE *state;
 	int ntuples;
 	char *pg_fieldname, *pg_fieldtype;
-	int ret, i, j, found, response = SHPLOADEROK;
+	int status_code, i, j, response = SHPLOADEROK;
 
 	/* Check the status of the result set */
 	status = PQresultStatus(result);
@@ -1222,8 +1222,8 @@ validate_remote_loader_columns(SHPLOADERCONFIG *config, PGresult *result)
 						pgui_logf(_("Warning: Could not load shapefile %s"), config->shp_file);
 						return SHPLOADERERR;
 					}
-					ret = ShpLoaderOpenShape(state);
-					if (ret != SHPLOADEROK)
+					status_code = ShpLoaderOpenShape(state);
+					if (status_code != SHPLOADEROK)
 					{
 						pgui_logf(_("Warning: Could not load shapefile %s"), config->shp_file);
 						ShpLoaderDestroy(state);
@@ -1234,7 +1234,7 @@ validate_remote_loader_columns(SHPLOADERCONFIG *config, PGresult *result)
 					for (i = 0; i < state->num_fields; i++)
 					{
 						/* Make sure we find a column */
-						found = 0;
+						bool found = false;
 						for (j = 0; j < ntuples; j++)
 						{
 							pg_fieldname = PQgetvalue(result, j, PQfnumber(result, "field"));
@@ -1242,10 +1242,10 @@ validate_remote_loader_columns(SHPLOADERCONFIG *config, PGresult *result)
 
 							if (!strcmp(state->field_names[i], pg_fieldname))
 							{
-								found = -1;
+								found = true;
 
-								ret = validate_shape_column_against_pg_column(state->types[i], pg_fieldtype);
-								if (!ret)
+								if (!validate_shape_column_against_pg_column(
+									state->types[i], pg_fieldtype))
 								{
 									pgui_logf(_("Warning: DBF Field '%s' is not compatible with PostgreSQL column '%s' in %s.%s"), state->field_names[i], pg_fieldname, config->schema, config->table);
 									response = SHPLOADERWARN;
@@ -1459,7 +1459,7 @@ pgui_action_import(GtkWidget *widget, gpointer data)
   char progress_text[GUIMSG_LINE_MAXLEN+1];
 	PGresult *result;
 
-	int ret, i = 0;
+	int status_code, i = 0;
 	char *header, *footer, *record;
 
 	/* Get the first row of the import list */
@@ -1511,8 +1511,8 @@ pgui_action_import(GtkWidget *widget, gpointer data)
 		result = PQexec(pg_connection, query);
 
 		/* Call the validation function with the SHPLOADERCONFIG and the result set */
-		ret = validate_remote_loader_columns(loader_file_config, result);
-		if (ret == SHPLOADERERR)
+		status_code = validate_remote_loader_columns(loader_file_config, result);
+		if (status_code == SHPLOADERERR)
 		{
 			pgui_raise_error_dialogue();
 
@@ -1577,7 +1577,7 @@ pgui_action_import(GtkWidget *widget, gpointer data)
 		if (!state)
 		{
 			pgui_logf(_("Warning: Could not load shapefile %s"), loader_file_config->shp_file);
-			ret = SHPLOADERERR;
+			status_code = SHPLOADERERR;
 			is_running = FALSE;
 			PQfinish(pg_connection);
 			pg_connection = NULL;
@@ -1589,12 +1589,12 @@ pgui_action_import(GtkWidget *widget, gpointer data)
 		}
 
 		/* Open the shapefile */
-		ret = ShpLoaderOpenShape(state);
-		if (ret != SHPLOADEROK)
+		status_code = ShpLoaderOpenShape(state);
+		if (status_code != SHPLOADEROK)
 		{
 			pgui_logf("%s", state->message);
 
-			if (ret == SHPLOADERERR)
+			if (status_code == SHPLOADERERR)
 				goto import_cleanup;
 		}
 
@@ -1620,21 +1620,21 @@ pgui_action_import(GtkWidget *widget, gpointer data)
 		}
 
 		/* Get the header */
-		ret = ShpLoaderGetSQLHeader(state, &header);
-		if (ret != SHPLOADEROK)
+		status_code = ShpLoaderGetSQLHeader(state, &header);
+		if (status_code != SHPLOADEROK)
 		{
 			pgui_logf("%s", state->message);
 
-			if (ret == SHPLOADERERR)
+			if (status_code == SHPLOADERERR)
 				goto import_cleanup;
 		}
 
 		/* Send the header to the remote server: if we are in COPY mode then the last
 		   statement will be a COPY and so will change connection mode */
-		ret = pgui_exec(header);
+		status_code = pgui_exec(header);
 		free(header);
 
-		if (!ret)
+		if (!status_code)
 			goto import_cleanup;
 
 		/* Load rows when requested by the selected actions. */
@@ -1649,40 +1649,40 @@ pgui_action_import(GtkWidget *widget, gpointer data)
 			/* If we are in COPY (dump format) mode, output the COPY statement and enter COPY mode */
 			if (state->config->dump_format)
 			{
-				ret = ShpLoaderGetSQLCopyStatement(state, &header);
+				status_code = ShpLoaderGetSQLCopyStatement(state, &header);
 
-				if (ret != SHPLOADEROK)
+				if (status_code != SHPLOADEROK)
 				{
 					pgui_logf("%s", state->message);
 
-					if (ret == SHPLOADERERR)
+					if (status_code == SHPLOADERERR)
 						goto import_cleanup;
 				}
 
 				/* Send the result to the remote server: this should put us in COPY mode */
-				ret = pgui_copy_start(header);
+				status_code = pgui_copy_start(header);
 				free(header);
 
-				if (!ret)
+				if (!status_code)
 					goto import_cleanup;
 			}
 
 			/* Main loop: iterate through all of the records and send them to stdout */
 			for (i = 0; i < numrecords && is_running; i++)
 			{
-				ret = ShpLoaderGenerateSQLRowStatement(state, i, &record);
+				status_code = ShpLoaderGenerateSQLRowStatement(state, i, &record);
 
-				switch (ret)
+				switch (status_code)
 				{
 				case SHPLOADEROK:
 					/* Simply send the statement */
 					if (state->config->dump_format)
-						ret = pgui_copy_write(record);
+						status_code = pgui_copy_write(record);
 					else
-						ret = pgui_exec(record);
+						status_code = pgui_exec(record);
 
 					/* Display a record number if we failed */
-					if (!ret)
+					if (!status_code)
 						pgui_logf(_("Import failed on record number %d"), i);
 
 					free(record);
@@ -1699,12 +1699,12 @@ pgui_action_import(GtkWidget *widget, gpointer data)
 					pgui_logf("%s\n", state->message);
 
 					if (state->config->dump_format)
-						ret = pgui_copy_write(record);
+						status_code = pgui_copy_write(record);
 					else
-						ret = pgui_exec(record);
+						status_code = pgui_exec(record);
 
 					/* Display a record number if we failed */
-					if (!ret)
+					if (!status_code)
 						pgui_logf(_("Import failed on record number %d"), i);
 
 					free(record);
@@ -1738,7 +1738,7 @@ pgui_action_import(GtkWidget *widget, gpointer data)
 				if (PQresultStatus(result) != PGRES_COMMAND_OK)
 				{
 					pgui_logf(_("COPY failed with the following error: %s"), PQerrorMessage(pg_connection));
-					ret = SHPLOADERERR;
+					status_code = SHPLOADERERR;
 					goto import_cleanup;
 				}
 			}
@@ -1748,12 +1748,12 @@ pgui_action_import(GtkWidget *widget, gpointer data)
 		if (is_running)
 		{
 			/* Get the footer */
-			ret = ShpLoaderGetSQLFooter(state, &footer);
-			if (ret != SHPLOADEROK)
+			status_code = ShpLoaderGetSQLFooter(state, &footer);
+			if (status_code != SHPLOADEROK)
 			{
 				pgui_logf("%s\n", state->message);
 
-				if (ret == SHPLOADERERR)
+				if (status_code == SHPLOADERERR)
 					goto import_cleanup;
 			}
 
@@ -1768,10 +1768,10 @@ pgui_action_import(GtkWidget *widget, gpointer data)
 			}
 
 			/* Send the footer to the server */
-			ret = pgui_exec(footer);
+			status_code = pgui_exec(footer);
 			free(footer);
 
-			if (!ret)
+			if (!status_code)
 				goto import_cleanup;
 		}
 
@@ -1784,7 +1784,7 @@ import_cleanup:
 		pg_connection = NULL;
 
 		/* If we didn't finish inserting all of the items (and we expected to), an error occurred */
-		if (state && ((state->config->plan.load_data && i != ShpLoaderGetRecordCount(state)) || !ret))
+		if (state && ((state->config->plan.load_data && i != ShpLoaderGetRecordCount(state)) || !status_code))
 			pgui_logf(_("Shapefile import failed."));
 		else if (!state)
 			pgui_logf(_("Shapefile import failed."));
@@ -1837,7 +1837,7 @@ pgui_action_export(GtkWidget *widget, gpointer data)
   char progress_text[GUIMSG_LINE_MAXLEN+1];
 	gchar *folder_path;
 
-	int ret, success = FALSE, i = 0;
+	int status_code, success = FALSE, i = 0;
 
 	/* Get the first row of the import list */
 	is_valid = gtk_tree_model_get_iter_first(GTK_TREE_MODEL(export_table_list_store), &iter);
@@ -1928,8 +1928,8 @@ pgui_action_export(GtkWidget *widget, gpointer data)
 		dumper_table_config->shp_file = output_shapefile;
 
 		/* Connect to the database */
-		ret = ShpDumperConnectDatabase(state);
-		if (ret != SHPDUMPEROK)
+		status_code = ShpDumperConnectDatabase(state);
+		if (status_code != SHPDUMPEROK)
 		{
 			pgui_seterr("%s", state->message);
 			pgui_raise_error_dialogue();
@@ -1942,12 +1942,12 @@ pgui_action_export(GtkWidget *widget, gpointer data)
 		gtk_progress_bar_set_fraction(GTK_PROGRESS_BAR(progress), 0.0);
 		gtk_widget_show_all(dialog_progress);
 
-		ret = ShpDumperOpenTable(state);
-		if (ret != SHPDUMPEROK)
+		status_code = ShpDumperOpenTable(state);
+		if (status_code != SHPDUMPEROK)
 		{
 			pgui_logf("%s", state->message);
 
-			if (ret == SHPDUMPERERR)
+			if (status_code == SHPDUMPERERR)
 			{
 				gtk_widget_hide(dialog_progress);
 
@@ -1972,12 +1972,12 @@ pgui_action_export(GtkWidget *widget, gpointer data)
 
 		for (i = 0; i < ShpDumperGetRecordCount(state) && is_running == TRUE; i++)
 		{
-			ret = ShpLoaderGenerateShapeRow(state);
-			if (ret != SHPDUMPEROK)
+			status_code = ShpLoaderGenerateShapeRow(state);
+			if (status_code != SHPDUMPEROK)
 			{
 				pgui_logf("%s", state->message);
 
-				if (ret == SHPDUMPERERR)
+				if (status_code == SHPDUMPERERR)
 				{
 					gtk_widget_hide(dialog_progress);
 
@@ -1997,12 +1997,12 @@ pgui_action_export(GtkWidget *widget, gpointer data)
 		}
 
 		/* Finish the dump */
-		ret = ShpDumperCloseTable(state);
-		if (ret != SHPDUMPEROK)
+		status_code = ShpDumperCloseTable(state);
+		if (status_code != SHPDUMPEROK)
 		{
 			pgui_logf("%s", state->message);
 
-			if (ret == SHPDUMPERERR)
+			if (status_code == SHPDUMPERERR)
 			{
 				gtk_widget_hide(dialog_progress);
 
