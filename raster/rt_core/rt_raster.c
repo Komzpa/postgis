@@ -1068,9 +1068,19 @@ rt_raster_copy_band(rt_raster torast, rt_raster fromrast, int fromindex, int toi
 
 	/* Get band from source raster */
 	srcband = rt_raster_get_band(fromrast, fromindex);
+	if (!srcband)
+	{
+		rterror("Could not access source band");
+		return -1;
+	}
 
 	/* duplicate band */
 	dstband = rt_band_duplicate(srcband);
+	if (!dstband)
+	{
+		rterror("Could not duplicate source band");
+		return -1;
+	}
 
 	/* Add band to the second raster */
 	return rt_raster_add_band(torast, dstband, toindex);
@@ -3265,7 +3275,6 @@ rt_raster_from_two_rasters(rt_raster rast1,
 	uint16_t _dim[2][2] = {{0}};
 
 	rt_raster raster = NULL;
-	bool aligned = 0;
 	int dim[2] = {0};
 	double gt[6] = {0.};
 
@@ -3277,12 +3286,7 @@ rt_raster_from_two_rasters(rt_raster rast1,
 	*rtnraster = NULL;
 
 	/* rasters must be aligned */
-	if (!rt_raster_same_alignment(rast1, rast2, &aligned, NULL))
-	{
-		rterror("rt_raster_from_two_rasters: Could not test for alignment on the two rasters");
-		return false;
-	}
-	if (!aligned)
+	if (!rt_raster_same_alignment(rast1, rast2, NULL))
 	{
 		rterror("rt_raster_from_two_rasters: The two rasters provided do not have the same alignment");
 		return false;

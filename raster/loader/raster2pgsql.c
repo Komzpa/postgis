@@ -38,6 +38,8 @@
 #define xstr(s) str(s)
 #define str(s) #s
 
+static bool loader_rt_error_reported = false;
+
 static void loader_rt_error_handler(const char *fmt, va_list ap) __attribute__((format(printf, 1, 0)));
 
 static void
@@ -45,6 +47,7 @@ loader_rt_error_handler(const char *fmt, va_list ap)
 {
 	static const char *label = "ERROR: ";
 	char newfmt[1024] = {0};
+	loader_rt_error_reported = true;
 	snprintf(newfmt, 1024, "%s%s\n", label, fmt);
 	newfmt[1023] = '\0';
 	vfprintf(stderr, newfmt, ap);
@@ -770,9 +773,9 @@ diff_rastinfo(RASTERINFO *x, RASTERINFO *ref)
 static int
 rastinfo_same_alignment(RASTERINFO *x, RASTERINFO *ref, bool *aligned)
 {
+	loader_rt_error_reported = false;
 	rt_raster rx = rt_raster_new(1, 1);
 	rt_raster rref = rx ? rt_raster_new(1, 1) : NULL;
-	bool success;
 
 	if (!rref)
 	{
@@ -787,16 +790,12 @@ rastinfo_same_alignment(RASTERINFO *x, RASTERINFO *ref, bool *aligned)
 	rt_raster_set_srid(rx, x->srid);
 	rt_raster_set_srid(rref, ref->srid);
 
-	success = rt_raster_same_alignment(rx, rref, aligned, NULL);
+	/* Track the raised error separately; ignoring its returned path lets invalid rasters proceed. */
+	*aligned = rt_raster_same_alignment(rx, rref, NULL);
 	rt_raster_destroy(rx);
 	rt_raster_destroy(rref);
-	if (!success)
-	{
-		rterror(_("rastinfo_same_alignment: Could not run raster alignment test"));
-		return 0;
-	}
 
-	return 1;
+	return !loader_rt_error_reported;
 }
 
 static GDALDatasetH

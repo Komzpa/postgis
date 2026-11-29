@@ -202,76 +202,45 @@ rt_pixtype_get_min_value(rt_pixtype pixtype) {
 }
 
 /**
- * Returns 1 if clamped values are equal, 0 if not equal, -1 if error
+ * Returns true if clamped values are equal, false otherwise.
  *
  * @param pixtype : the pixel type to clamp the provided values
  * @param val : value to compare to reference value
  * @param refval : reference value to be compared with
- * @param isequal : non-zero if clamped values are equal, 0 otherwise
- *
- * @return true on success, false on error
+ * @return true if equal, false if not equal or an error was raised
  */
 bool
-rt_pixtype_compare_clamped_values(rt_pixtype pixtype, double val, double refval, bool *isequal)
+rt_pixtype_compare_clamped_values(rt_pixtype pixtype, double val, double refval)
 {
-	assert(isequal != NULL);
-	*isequal = 0;
-
 	switch (pixtype) {
 		case PT_1BB:
-			if (rt_util_clamp_to_1BB(val) == rt_util_clamp_to_1BB(refval))
-				*isequal = 1;
-			break;
+			return rt_util_clamp_to_1BB(val) == rt_util_clamp_to_1BB(refval);
 		case PT_2BUI:
-			if (rt_util_clamp_to_2BUI(val) == rt_util_clamp_to_2BUI(refval))
-				*isequal = 1;
-			break;
+			return rt_util_clamp_to_2BUI(val) == rt_util_clamp_to_2BUI(refval);
 		case PT_4BUI:
-			if (rt_util_clamp_to_4BUI(val) == rt_util_clamp_to_4BUI(refval))
-				*isequal = 1;
-			break;
+			return rt_util_clamp_to_4BUI(val) == rt_util_clamp_to_4BUI(refval);
 		case PT_8BSI:
-			if (rt_util_clamp_to_8BSI(val) == rt_util_clamp_to_8BSI(refval))
-				*isequal = 1;
-			break;
+			return rt_util_clamp_to_8BSI(val) == rt_util_clamp_to_8BSI(refval);
 		case PT_8BUI:
-			if (rt_util_clamp_to_8BUI(val) == rt_util_clamp_to_8BUI(refval))
-				*isequal = 1;
-			break;
+			return rt_util_clamp_to_8BUI(val) == rt_util_clamp_to_8BUI(refval);
 		case PT_16BSI:
-			if (rt_util_clamp_to_16BSI(val) == rt_util_clamp_to_16BSI(refval))
-				*isequal = 1;
-			break;
+			return rt_util_clamp_to_16BSI(val) == rt_util_clamp_to_16BSI(refval);
 		case PT_16BUI:
-			if (rt_util_clamp_to_16BUI(val) == rt_util_clamp_to_16BUI(refval))
-				*isequal = 1;
-			break;
+			return rt_util_clamp_to_16BUI(val) == rt_util_clamp_to_16BUI(refval);
 		case PT_16BF:
-			if (FLT_EQ(rt_util_clamp_to_16F(val), rt_util_clamp_to_16F(refval)))
-				*isequal = 1;
-			break;
+			return FLT_EQ(rt_util_clamp_to_16F(val), rt_util_clamp_to_16F(refval));
 		case PT_32BSI:
-			if (rt_util_clamp_to_32BSI(val) == rt_util_clamp_to_32BSI(refval))
-				*isequal = 1;
-			break;
+			return rt_util_clamp_to_32BSI(val) == rt_util_clamp_to_32BSI(refval);
 		case PT_32BUI:
-			if (rt_util_clamp_to_32BUI(val) == rt_util_clamp_to_32BUI(refval))
-				*isequal = 1;
-			break;
+			return rt_util_clamp_to_32BUI(val) == rt_util_clamp_to_32BUI(refval);
 		case PT_32BF:
-			if (FLT_EQ(rt_util_clamp_to_32F(val), rt_util_clamp_to_32F(refval)))
-				*isequal = 1;
-			break;
+			return FLT_EQ(rt_util_clamp_to_32F(val), rt_util_clamp_to_32F(refval));
 		case PT_64BF:
-			if (FLT_EQ(val, refval))
-				*isequal = 1;
-			break;
+			return FLT_EQ(val, refval);
 		default:
 			rterror("rt_pixtype_compare_clamped_values: Unknown pixeltype %d", pixtype);
 			return false;
 	}
-
-	return true;
 }
 
 /******************************************************************************

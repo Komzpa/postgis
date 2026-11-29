@@ -1935,18 +1935,18 @@ RASTER_nMapAlgebraExpr(PG_FUNCTION_ARGS)
 
 	/* pass everything to iterator */
 	success = rt_raster_iterator(itrset,
-				 numraster,
-				 arg->bandarg->extenttype,
-				 arg->bandarg->cextent,
-				 arg->bandarg->pixtype,
-				 arg->bandarg->hasnodata,
-				 arg->bandarg->nodataval,
-				 0,
-				 0,
-				 NULL,
-				 &(arg->callback),
-				 rtpg_nmapalgebraexpr_callback,
-				 &raster);
+				     numraster,
+				     arg->bandarg->extenttype,
+				     arg->bandarg->cextent,
+				     arg->bandarg->pixtype,
+				     arg->bandarg->hasnodata,
+				     arg->bandarg->nodataval,
+				     0,
+				     0,
+				     NULL,
+				     &(arg->callback),
+				     rtpg_nmapalgebraexpr_callback,
+				     &raster);
 
 	pfree(itrset);
 	rtpg_nmapalgebraexpr_arg_destroy(arg);
@@ -2962,26 +2962,8 @@ RASTER_union_transfn(PG_FUNCTION_ARGS)
 								  (int)_offset[0],
 								  (int)_offset[1] + y,
 								  nvals);
-						if (!rt_band_set_pixel_line(
-							iband, (int)_offset[0], (int)_offset[1] + y, vals, nvals))
-						{
-
-							pfree(itrset);
-							rtpg_union_arg_destroy(iwr);
-							rt_band_destroy(iband);
-							rt_raster_destroy(iraster);
-							if (raster != NULL)
-							{
-								rt_raster_destroy(raster);
-								PG_FREE_IF_COPY(pgraster, 1);
-							}
-
-							MemoryContextSwitchTo(oldcontext);
-							elog(
-							    ERROR,
-							    "RASTER_union_transfn: Could not set pixel line to band of internal raster");
-							PG_RETURN_NULL();
-						}
+						rt_band_set_pixel_line(
+						    iband, (int)_offset[0], (int)_offset[1] + y, vals, nvals);
 					}
 				}
 				else
@@ -3065,29 +3047,8 @@ RASTER_union_transfn(PG_FUNCTION_ARGS)
 							  (int)_offset[2],
 							  (int)_offset[3] + y,
 							  nvals);
-					if (!rt_band_set_pixel_line(
-						iband, (int)_offset[2], (int)_offset[3] + y, vals, nvals))
-					{
-
-						pfree(itrset);
-						rtpg_union_arg_destroy(iwr);
-						if (!reuserast)
-						{
-							rt_band_destroy(iband);
-							rt_raster_destroy(iraster);
-						}
-						if (raster != NULL)
-						{
-							rt_raster_destroy(raster);
-							PG_FREE_IF_COPY(pgraster, 1);
-						}
-
-						MemoryContextSwitchTo(oldcontext);
-						elog(
-						    ERROR,
-						    "RASTER_union_transfn: Could not set pixel line to band of internal raster");
-						PG_RETURN_NULL();
-					}
+					rt_band_set_pixel_line(
+					    iband, (int)_offset[2], (int)_offset[3] + y, vals, nvals);
 				}
 
 				/* free _raster */
@@ -5760,7 +5721,7 @@ RASTER_mapAlgebraExpr(PG_FUNCTION_ARGS)
 			{
 				if (skipcomputation == 0)
 				{
-					if (initexpr != NULL)
+					if (initexpr)
 					{
 						/* Reset the null arg flags. */
 						memset(nulls, 'n', argcount);
@@ -7081,7 +7042,6 @@ RASTER_mapAlgebra2(PG_FUNCTION_ARGS)
 	int _x = 0;
 	int _y = 0;
 	int spi_result;
-	bool aligned = 0;
 	int function_signature_error = 0;
 	bool success = false;
 	int len = 0;
@@ -7243,19 +7203,7 @@ RASTER_mapAlgebra2(PG_FUNCTION_ARGS)
 	*/
 
 	/* same alignment */
-	if (!rt_raster_same_alignment(_rast[0], _rast[1], &aligned, NULL))
-	{
-		for (k = 0; k < set_count; k++)
-		{
-			if (_rast[k] != NULL)
-				rt_raster_destroy(_rast[k]);
-			if (pgrastpos[k] != -1)
-				PG_FREE_IF_COPY(pgrast[k], pgrastpos[k]);
-		}
-		elog(ERROR, "RASTER_mapAlgebra2: Could not test for alignment on the two rasters");
-		PG_RETURN_NULL();
-	}
-	if (!aligned)
+	if (!rt_raster_same_alignment(_rast[0], _rast[1], NULL))
 	{
 		elog(NOTICE, "The two rasters provided do not have the same alignment.  Returning NULL");
 		for (k = 0; k < set_count; k++)

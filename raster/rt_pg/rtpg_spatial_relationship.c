@@ -87,7 +87,6 @@ Datum RASTER_intersects(PG_FUNCTION_ARGS)
 	uint32_t j;
 	uint32_t k;
 	uint32_t numBands;
-	bool success;
 	bool result;
 
 	for (i = 0, j = 0; i < set_count; i++) {
@@ -171,21 +170,15 @@ Datum RASTER_intersects(PG_FUNCTION_ARGS)
 		PG_RETURN_NULL();
 	}
 
-	success = rt_raster_intersects(rast[0],
-				       (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
-				       rast[1],
-				       (hasbandindex[1] ? (int)bandindex[1] - 1 : -1),
-				       &result);
+	result = rt_raster_intersects(rast[0],
+				      (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
+				      rast[1],
+				      (hasbandindex[1] ? (int)bandindex[1] - 1 : -1));
 	for (k = 0; k < set_count; k++) {
 		rt_raster_destroy(rast[k]);
 		PG_FREE_IF_COPY(pgrast[k], pgrastpos[k]);
 	}
 
-	if (!success)
-	{
-		elog(ERROR, "RASTER_intersects: Could not test for intersection on the two rasters");
-		PG_RETURN_NULL();
-	}
 
 	PG_RETURN_BOOL(result);
 }
@@ -207,7 +200,6 @@ Datum RASTER_overlaps(PG_FUNCTION_ARGS)
 	uint32_t j;
 	uint32_t k;
 	uint32_t numBands;
-	bool success;
 	bool result;
 
 	for (i = 0, j = 0; i < set_count; i++) {
@@ -291,21 +283,15 @@ Datum RASTER_overlaps(PG_FUNCTION_ARGS)
 		PG_RETURN_NULL();
 	}
 
-	success = rt_raster_overlaps(rast[0],
-				     (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
-				     rast[1],
-				     (hasbandindex[1] ? (int)bandindex[1] - 1 : -1),
-				     &result);
+	result = rt_raster_overlaps(rast[0],
+				    (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
+				    rast[1],
+				    (hasbandindex[1] ? (int)bandindex[1] - 1 : -1));
 	for (k = 0; k < set_count; k++) {
 		rt_raster_destroy(rast[k]);
 		PG_FREE_IF_COPY(pgrast[k], pgrastpos[k]);
 	}
 
-	if (!success)
-	{
-		elog(ERROR, "RASTER_overlaps: Could not test for overlap on the two rasters");
-		PG_RETURN_NULL();
-	}
 
 	PG_RETURN_BOOL(result);
 }
@@ -327,7 +313,6 @@ Datum RASTER_touches(PG_FUNCTION_ARGS)
 	uint32_t j;
 	uint32_t k;
 	uint32_t numBands;
-	bool success;
 	bool result;
 
 	for (i = 0, j = 0; i < set_count; i++) {
@@ -411,21 +396,15 @@ Datum RASTER_touches(PG_FUNCTION_ARGS)
 		PG_RETURN_NULL();
 	}
 
-	success = rt_raster_touches(rast[0],
-				    (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
-				    rast[1],
-				    (hasbandindex[1] ? (int)bandindex[1] - 1 : -1),
-				    &result);
+	result = rt_raster_touches(rast[0],
+				   (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
+				   rast[1],
+				   (hasbandindex[1] ? (int)bandindex[1] - 1 : -1));
 	for (k = 0; k < set_count; k++) {
 		rt_raster_destroy(rast[k]);
 		PG_FREE_IF_COPY(pgrast[k], pgrastpos[k]);
 	}
 
-	if (!success)
-	{
-		elog(ERROR, "RASTER_touches: Could not test for touch on the two rasters");
-		PG_RETURN_NULL();
-	}
 
 	PG_RETURN_BOOL(result);
 }
@@ -447,7 +426,6 @@ Datum RASTER_contains(PG_FUNCTION_ARGS)
 	uint32_t j;
 	uint32_t k;
 	uint32_t numBands;
-	bool success;
 	bool result;
 
 	for (i = 0, j = 0; i < set_count; i++) {
@@ -531,21 +509,15 @@ Datum RASTER_contains(PG_FUNCTION_ARGS)
 		PG_RETURN_NULL();
 	}
 
-	success = rt_raster_contains(rast[0],
-				     (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
-				     rast[1],
-				     (hasbandindex[1] ? (int)bandindex[1] - 1 : -1),
-				     &result);
+	result = rt_raster_contains(rast[0],
+				    (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
+				    rast[1],
+				    (hasbandindex[1] ? (int)bandindex[1] - 1 : -1));
 	for (k = 0; k < set_count; k++) {
 		rt_raster_destroy(rast[k]);
 		PG_FREE_IF_COPY(pgrast[k], pgrastpos[k]);
 	}
 
-	if (!success)
-	{
-		elog(ERROR, "RASTER_contains: Could not test that the first raster contains the second raster");
-		PG_RETURN_NULL();
-	}
 
 	PG_RETURN_BOOL(result);
 }
@@ -567,7 +539,6 @@ Datum RASTER_containsProperly(PG_FUNCTION_ARGS)
 	uint32_t j;
 	uint32_t k;
 	uint32_t numBands;
-	bool success;
 	bool result;
 
 	for (i = 0, j = 0; i < set_count; i++) {
@@ -651,21 +622,15 @@ Datum RASTER_containsProperly(PG_FUNCTION_ARGS)
 		PG_RETURN_NULL();
 	}
 
-	success = rt_raster_contains_properly(rast[0],
-					      (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
-					      rast[1],
-					      (hasbandindex[1] ? (int)bandindex[1] - 1 : -1),
-					      &result);
+	result = rt_raster_contains_properly(rast[0],
+					     (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
+					     rast[1],
+					     (hasbandindex[1] ? (int)bandindex[1] - 1 : -1));
 	for (k = 0; k < set_count; k++) {
 		rt_raster_destroy(rast[k]);
 		PG_FREE_IF_COPY(pgrast[k], pgrastpos[k]);
 	}
 
-	if (!success)
-	{
-		elog(ERROR, "RASTER_containsProperly: Could not test that the first raster contains properly the second raster");
-		PG_RETURN_NULL();
-	}
 
 	PG_RETURN_BOOL(result);
 }
@@ -687,7 +652,6 @@ Datum RASTER_covers(PG_FUNCTION_ARGS)
 	uint32_t j;
 	uint32_t k;
 	uint32_t numBands;
-	bool success;
 	bool result;
 
 	for (i = 0, j = 0; i < set_count; i++) {
@@ -771,21 +735,15 @@ Datum RASTER_covers(PG_FUNCTION_ARGS)
 		PG_RETURN_NULL();
 	}
 
-	success = rt_raster_covers(rast[0],
-				   (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
-				   rast[1],
-				   (hasbandindex[1] ? (int)bandindex[1] - 1 : -1),
-				   &result);
+	result = rt_raster_covers(rast[0],
+				  (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
+				  rast[1],
+				  (hasbandindex[1] ? (int)bandindex[1] - 1 : -1));
 	for (k = 0; k < set_count; k++) {
 		rt_raster_destroy(rast[k]);
 		PG_FREE_IF_COPY(pgrast[k], pgrastpos[k]);
 	}
 
-	if (!success)
-	{
-		elog(ERROR, "RASTER_covers: Could not test that the first raster covers the second raster");
-		PG_RETURN_NULL();
-	}
 
 	PG_RETURN_BOOL(result);
 }
@@ -807,7 +765,6 @@ Datum RASTER_coveredby(PG_FUNCTION_ARGS)
 	uint32_t j;
 	uint32_t k;
 	uint32_t numBands;
-	bool success;
 	bool result;
 
 	for (i = 0, j = 0; i < set_count; i++) {
@@ -891,21 +848,15 @@ Datum RASTER_coveredby(PG_FUNCTION_ARGS)
 		PG_RETURN_NULL();
 	}
 
-	success = rt_raster_coveredby(rast[0],
-				      (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
-				      rast[1],
-				      (hasbandindex[1] ? (int)bandindex[1] - 1 : -1),
-				      &result);
+	result = rt_raster_coveredby(rast[0],
+				     (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
+				     rast[1],
+				     (hasbandindex[1] ? (int)bandindex[1] - 1 : -1));
 	for (k = 0; k < set_count; k++) {
 		rt_raster_destroy(rast[k]);
 		PG_FREE_IF_COPY(pgrast[k], pgrastpos[k]);
 	}
 
-	if (!success)
-	{
-		elog(ERROR, "RASTER_coveredby: Could not test that the first raster is covered by the second raster");
-		PG_RETURN_NULL();
-	}
 
 	PG_RETURN_BOOL(result);
 }
@@ -928,7 +879,6 @@ Datum RASTER_dwithin(PG_FUNCTION_ARGS)
 	uint32_t j;
 	uint32_t k;
 	uint32_t numBands;
-	bool success;
 	bool result;
 
 	for (i = 0, j = 0; i < set_count; i++) {
@@ -1032,22 +982,16 @@ Datum RASTER_dwithin(PG_FUNCTION_ARGS)
 		PG_RETURN_NULL();
 	}
 
-	success = rt_raster_within_distance(rast[0],
-					    (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
-					    rast[1],
-					    (hasbandindex[1] ? (int)bandindex[1] - 1 : -1),
-					    distance,
-					    &result);
+	result = rt_raster_within_distance(rast[0],
+					   (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
+					   rast[1],
+					   (hasbandindex[1] ? (int)bandindex[1] - 1 : -1),
+					   distance);
 	for (k = 0; k < set_count; k++) {
 		rt_raster_destroy(rast[k]);
 		PG_FREE_IF_COPY(pgrast[k], pgrastpos[k]);
 	}
 
-	if (!success)
-	{
-		elog(ERROR, "RASTER_dwithin: Could not test that the two rasters are within the specified distance of each other");
-		PG_RETURN_NULL();
-	}
 
 	PG_RETURN_BOOL(result);
 }
@@ -1070,7 +1014,6 @@ Datum RASTER_dfullywithin(PG_FUNCTION_ARGS)
 	uint32_t j;
 	uint32_t k;
 	uint32_t numBands;
-	bool success;
 	bool result;
 
 	for (i = 0, j = 0; i < set_count; i++) {
@@ -1174,22 +1117,16 @@ Datum RASTER_dfullywithin(PG_FUNCTION_ARGS)
 		PG_RETURN_NULL();
 	}
 
-	success = rt_raster_fully_within_distance(rast[0],
-						  (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
-						  rast[1],
-						  (hasbandindex[1] ? (int)bandindex[1] - 1 : -1),
-						  distance,
-						  &result);
+	result = rt_raster_fully_within_distance(rast[0],
+						 (hasbandindex[0] ? (int)bandindex[0] - 1 : -1),
+						 rast[1],
+						 (hasbandindex[1] ? (int)bandindex[1] - 1 : -1),
+						 distance);
 	for (k = 0; k < set_count; k++) {
 		rt_raster_destroy(rast[k]);
 		PG_FREE_IF_COPY(pgrast[k], pgrastpos[k]);
 	}
 
-	if (!success)
-	{
-		elog(ERROR, "RASTER_dfullywithin: Could not test that the two rasters are fully within the specified distance of each other");
-		PG_RETURN_NULL();
-	}
 
 	PG_RETURN_BOOL(result);
 }
@@ -1208,7 +1145,6 @@ Datum RASTER_sameAlignment(PG_FUNCTION_ARGS)
 	uint32_t i;
 	uint32_t j;
 	uint32_t k;
-	bool success;
 	bool aligned = false;
 	char *reason = NULL;
 
@@ -1238,17 +1174,12 @@ Datum RASTER_sameAlignment(PG_FUNCTION_ARGS)
 		}
 	}
 
-	success = rt_raster_same_alignment(rast[0], rast[1], &aligned, &reason);
+	aligned = rt_raster_same_alignment(rast[0], rast[1], &reason);
 	for (k = 0; k < set_count; k++) {
 		rt_raster_destroy(rast[k]);
 		PG_FREE_IF_COPY(pgrast[k], pgrastpos[k]);
 	}
 
-	if (!success)
-	{
-		elog(ERROR, "RASTER_sameAlignment: Could not test for alignment on the two rasters");
-		PG_RETURN_NULL();
-	}
 
 	/* only output reason if not aligned */
 	if (reason != NULL && !aligned)
@@ -1271,8 +1202,6 @@ Datum RASTER_notSameAlignmentReason(PG_FUNCTION_ARGS)
 	uint32_t i;
 	uint32_t j;
 	uint32_t k;
-	bool success;
-	bool aligned = false;
 	char *reason = NULL;
 	text *result = NULL;
 
@@ -1302,17 +1231,12 @@ Datum RASTER_notSameAlignmentReason(PG_FUNCTION_ARGS)
 		}
 	}
 
-	success = rt_raster_same_alignment(rast[0], rast[1], &aligned, &reason);
+	rt_raster_same_alignment(rast[0], rast[1], &reason);
 	for (k = 0; k < set_count; k++) {
 		rt_raster_destroy(rast[k]);
 		PG_FREE_IF_COPY(pgrast[k], pgrastpos[k]);
 	}
 
-	if (!success)
-	{
-		elog(ERROR, "RASTER_notSameAlignmentReason: Could not test for alignment on the two rasters");
-		PG_RETURN_NULL();
-	}
 
 	result = cstring_to_text(reason);
 	PG_RETURN_TEXT_P(result);

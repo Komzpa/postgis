@@ -1550,7 +1550,8 @@ Datum RASTER_asRaster(PG_FUNCTION_ARGS)
 	}
 	while (0);
 
-	if (!success) {
+	if (!success)
+	{
 		if (pixtypes_len) pfree(pixtypes);
 		if (values_len) pfree(values);
 		if (nodatavals_len) {

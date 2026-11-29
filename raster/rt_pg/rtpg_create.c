@@ -660,7 +660,6 @@ RASTER_addBandOutDB(PG_FUNCTION_ARGS)
 	double ogt[6] = {0.};
 	rt_raster _rast = NULL;
 	bool aligned = false;
-	bool success = true;
 
 	/* destination raster */
 	if (!PG_ARGISNULL(0))
@@ -905,20 +904,10 @@ RASTER_addBandOutDB(PG_FUNCTION_ARGS)
 	_rast = rt_raster_new(1, 1);
 	rt_raster_set_geotransform_matrix(_rast, ogt);
 	rt_raster_set_srid(_rast, rt_raster_get_srid(raster));
-	success = rt_raster_same_alignment(raster, _rast, &aligned, NULL);
+	aligned = rt_raster_same_alignment(raster, _rast, NULL);
 	rt_raster_destroy(_rast);
 
-	if (!success)
-	{
-		GDALClose(hdsOut);
-		if (raster != NULL)
-			rt_raster_destroy(raster);
-		if (pgraster != NULL)
-			PG_FREE_IF_COPY(pgraster, 0);
-		elog(ERROR, "RASTER_addBandOutDB: Cannot test alignment of out-db file");
-		return false;
-	}
-	else if (!aligned)
+	if (!aligned)
 		elog(WARNING,
 		     "The in-db representation of the out-db raster is not aligned. Band data may be incorrect");
 

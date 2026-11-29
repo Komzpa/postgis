@@ -1026,19 +1026,15 @@ rt_raster_iterator(rt_iterator itrset,
 
 	do
 	{
-		aligned = 1;
+		aligned = true;
 
 		/* check custom first if set. also skip if rasters are the same */
 		if (extenttype == ET_CUSTOM && rast != customextent)
 		{
-			if (!rt_raster_same_alignment(rast, customextent, &aligned, NULL))
+			aligned = rt_raster_same_alignment(rast, customextent, NULL);
+			if (!aligned)
 			{
-				rterror(
-				    "rt_raster_iterator: Could not test for alignment between reference raster and custom extent");
-
-				_rti_iterator_arg_destroy(_param);
-
-				return false;
+				break;
 			}
 
 			RASTER_DEBUGF(5, "custom extent alignment: %d", aligned);
@@ -1052,16 +1048,7 @@ rt_raster_iterator(rt_iterator itrset,
 			if (_param->isempty[i] || rast == _param->raster[i])
 				continue;
 
-			if (!rt_raster_same_alignment(rast, _param->raster[i], &aligned, NULL))
-			{
-				rterror(
-				    "rt_raster_iterator: Could not test for alignment between reference raster and raster %d",
-				    i);
-
-				_rti_iterator_arg_destroy(_param);
-
-				return false;
-			}
+			aligned = rt_raster_same_alignment(rast, _param->raster[i], NULL);
 			RASTER_DEBUGF(5, "raster at index %d alignment: %d", i, aligned);
 
 			/* abort checking since a raster isn't aligned */

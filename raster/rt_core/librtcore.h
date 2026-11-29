@@ -363,13 +363,12 @@ double rt_pixtype_get_min_value(rt_pixtype pixtype);
  * Test to see if two values are equal when clamped
  *
  * @param pixtype : the pixel type to clamp the provided values
- * @param val : value to compare to reference value
- * @param refval : reference value to be compared with
- * @param isequal : non-zero if clamped values are equal, 0 otherwise
+ * @param val : value to compare
+ * @param refval : reference value
  *
- * @return true on success, false on error
+ * @return true if the clamped values are equal, false otherwise
  */
-bool rt_pixtype_compare_clamped_values(rt_pixtype pixtype, double val, double refval, bool *isequal);
+bool rt_pixtype_compare_clamped_values(rt_pixtype pixtype, double val, double refval);
 
 /*- rt_pixel ----------------------------------------------------------*/
 
@@ -1857,8 +1856,7 @@ rt_raster rt_raster_gdal_rasterize(const unsigned char *wkb,
 				   char **options);
 
 /**
- * Return false if error occurred in function.
- * Parameter intersects returns non-zero if two rasters intersect
+ * Return whether the rasters intersect. Errors are raised with rterror().
  *
  * @param rast1 : the first raster whose band will be tested
  * @param nband1 : the 0-based band of raster rast1 to use
@@ -1868,15 +1866,12 @@ rt_raster rt_raster_gdal_rasterize(const unsigned char *wkb,
  * @param nband2 : the 0-based band of raster rast2 to use
  *   if value is less than zero, bands are ignored
  *   if nband2 gte zero, nband1 must be gte zero
- * @param intersects : non-zero value if the two rasters' bands intersects
- *
- * @return true if success, false if error
+ * @return true if the rasters intersect; false otherwise or after a reported error
  */
-bool rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *intersects);
+bool rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2);
 
 /**
- * Return false if error occurred in function.
- * Parameter overlaps returns non-zero if two rasters overlap
+ * Return whether the rasters overlap. Errors are raised with rterror().
  *
  * @param rast1 : the first raster whose band will be tested
  * @param nband1 : the 0-based band of raster rast1 to use
@@ -1886,15 +1881,12 @@ bool rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nban
  * @param nband2 : the 0-based band of raster rast2 to use
  *   if value is less than zero, bands are ignored
  *   if nband2 gte zero, nband1 must be gte zero
- * @param overlaps : non-zero value if the two rasters' bands overlaps
- *
- * @return true if success, false if error
+ * @return true if the rasters overlap; false otherwise or after a reported error
  */
-bool rt_raster_overlaps(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *overlaps);
+bool rt_raster_overlaps(rt_raster rast1, int nband1, rt_raster rast2, int nband2);
 
 /**
- * Return false if error occurred in function.
- * Parameter contains returns non-zero if rast1 contains rast2
+ * Return whether rast1 contains rast2. Errors are raised with rterror().
  *
  * @param rast1 : the first raster whose band will be tested
  * @param nband1 : the 0-based band of raster rast1 to use
@@ -1904,15 +1896,13 @@ bool rt_raster_overlaps(rt_raster rast1, int nband1, rt_raster rast2, int nband2
  * @param nband2 : the 0-based band of raster rast2 to use
  *   if value is less than zero, bands are ignored
  *   if nband2 gte zero, nband1 must be gte zero
- * @param contains : non-zero value if rast1 contains rast2
- *
- * @return true if success, false if error
+ * @return true if rast1 contains rast2; false otherwise or after a reported error
  */
-bool rt_raster_contains(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *contains);
+bool rt_raster_contains(rt_raster rast1, int nband1, rt_raster rast2, int nband2);
 
 /**
- * Return false if error occurred in function.
- * Parameter contains returns non-zero if rast1 contains properly rast2
+ * Return whether rast1 properly contains rast2. Errors are raised with
+ * rterror()
  *
  * @param rast1 : the first raster whose band will be tested
  * @param nband1 : the 0-based band of raster rast1 to use
@@ -1922,15 +1912,12 @@ bool rt_raster_contains(rt_raster rast1, int nband1, rt_raster rast2, int nband2
  * @param nband2 : the 0-based band of raster rast2 to use
  *   if value is less than zero, bands are ignored
  *   if nband2 gte zero, nband1 must be gte zero
- * @param contains : non-zero value if rast1 contains properly rast2
- *
- * @return true if success, false if error
+ * @return true if rast1 properly contains rast2; false otherwise or after a reported error
  */
-bool rt_raster_contains_properly(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *contains);
+bool rt_raster_contains_properly(rt_raster rast1, int nband1, rt_raster rast2, int nband2);
 
 /**
- * Return false if error occurred in function.
- * Parameter touches returns non-zero if two rasters touch
+ * Return whether the rasters touch. Errors are raised with rterror().
  *
  * @param rast1 : the first raster whose band will be tested
  * @param nband1 : the 0-based band of raster rast1 to use
@@ -1940,15 +1927,12 @@ bool rt_raster_contains_properly(rt_raster rast1, int nband1, rt_raster rast2, i
  * @param nband2 : the 0-based band of raster rast2 to use
  *   if value is less than zero, bands are ignored
  *   if nband2 gte zero, nband1 must be gte zero
- * @param touches : non-zero value if the two rasters' bands touch
- *
- * @return true if success, false if error
+ * @return true if the rasters touch; false otherwise or after a reported error
  */
-bool rt_raster_touches(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *touches);
+bool rt_raster_touches(rt_raster rast1, int nband1, rt_raster rast2, int nband2);
 
 /**
- * Return false if error occurred in function.
- * Parameter covers returns non-zero if rast1 covers rast2
+ * Return whether rast1 covers rast2. Errors are raised with rterror().
  *
  * @param rast1 : the first raster whose band will be tested
  * @param nband1 : the 0-based band of raster rast1 to use
@@ -1958,15 +1942,13 @@ bool rt_raster_touches(rt_raster rast1, int nband1, rt_raster rast2, int nband2,
  * @param nband2 : the 0-based band of raster rast2 to use
  *   if value is less than zero, bands are ignored
  *   if nband2 gte zero, nband1 must be gte zero
- * @param covers : non-zero value if rast1 covers rast2
- *
- * @return true if success, false if error
+ * @return true if rast1 covers rast2; false otherwise or after a reported error
  */
-bool rt_raster_covers(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *covers);
+bool rt_raster_covers(rt_raster rast1, int nband1, rt_raster rast2, int nband2);
 
 /**
- * Return false if error occurred in function.
- * Parameter coveredby returns non-zero if rast1 is covered by rast2
+ * Return whether rast1 is covered by rast2. Errors are raised with rterror();
+ *
  *
  * @param rast1 : the first raster whose band will be tested
  * @param nband1 : the 0-based band of raster rast1 to use
@@ -1976,16 +1958,13 @@ bool rt_raster_covers(rt_raster rast1, int nband1, rt_raster rast2, int nband2, 
  * @param nband2 : the 0-based band of raster rast2 to use
  *   if value is less than zero, bands are ignored
  *   if nband2 gte zero, nband1 must be gte zero
- * @param coveredby : non-zero value if rast1 is covered by rast2
- *
- * @return true if success, false if error
+ * @return true if rast1 is covered by rast2; false otherwise or after a reported error
  */
-bool rt_raster_coveredby(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *coveredby);
+bool rt_raster_coveredby(rt_raster rast1, int nband1, rt_raster rast2, int nband2);
 
 /**
- * Return false if error occurred in function.
- * Parameter dwithin returns non-zero if rast1 is within the specified
- *   distance of rast2
+ * Return whether rast1 is within the specified distance of rast2. Errors are
+ * raised with rterror()
  *
  * @param rast1 : the first raster whose band will be tested
  * @param nband1 : the 0-based band of raster rast1 to use
@@ -1995,18 +1974,13 @@ bool rt_raster_coveredby(rt_raster rast1, int nband1, rt_raster rast2, int nband
  * @param nband2 : the 0-based band of raster rast2 to use
  *   if value is less than zero, bands are ignored
  *   if nband2 gte zero, nband1 must be gte zero
- * @param dwithin : non-zero value if rast1 is within the specified distance
- *   of rast2
- *
- * @return true if success, false if error
+ * @return true if within distance; false otherwise or after a reported error
  */
-bool
-rt_raster_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nband2, double distance, bool *dwithin);
+bool rt_raster_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nband2, double distance);
 
 /**
- * Return false if error occurred in function.
- * Parameter dfwithin returns non-zero if rast1 is fully within the specified
- *   distance of rast2
+ * Return whether rast1 is fully within the specified distance of rast2. Errors
+ * are raised with rterror()
  *
  * @param rast1 : the first raster whose band will be tested
  * @param nband1 : the 0-based band of raster rast1 to use
@@ -2016,30 +1990,20 @@ rt_raster_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nban
  * @param nband2 : the 0-based band of raster rast2 to use
  *   if value is less than zero, bands are ignored
  *   if nband2 gte zero, nband1 must be gte zero
- * @param dfwithin : non-zero value if rast1 is fully within the specified
- *   distance of rast2
- *
- * @return true if success, false if error
+ * @return true if fully within distance; false otherwise or after a reported error
  */
-bool rt_raster_fully_within_distance(rt_raster rast1,
-				     int nband1,
-				     rt_raster rast2,
-				     int nband2,
-				     double distance,
-				     bool *dfwithin);
+bool rt_raster_fully_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nband2, double distance);
 
 /*
- * Return false if error occurred in function.
- * Parameter aligned returns non-zero if two rasters are aligned
+ * Return whether the rasters are aligned. Errors are raised with rterror().
  *
  * @param rast1 : the first raster for alignment test
  * @param rast2 : the second raster for alignment test
- * @param *aligned : non-zero value if the two rasters are aligned
  * @param *reason : reason why rasters are not aligned
  *
- * @return true if success, false if error
+ * @return true if aligned; false otherwise or after a reported error
  */
-bool rt_raster_same_alignment(rt_raster rast1, rt_raster rast2, bool *aligned, char **reason);
+bool rt_raster_same_alignment(rt_raster rast1, rt_raster rast2, char **reason);
 
 /*
  * Return raster of computed extent specified extenttype applied

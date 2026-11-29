@@ -609,7 +609,6 @@ rt_band_load_offline_data(rt_band band)
 	rt_raster _rast = NULL;
 	rt_band _band = NULL;
 	bool aligned = false;
-	bool success = true;
 
 	assert(band != NULL);
 	assert(band->raster != NULL);
@@ -676,16 +675,10 @@ rt_band_load_offline_data(rt_band band)
 	_rast = rt_raster_new(1, 1);
 	rt_raster_set_geotransform_matrix(_rast, ogt);
 	rt_raster_set_srid(_rast, band->raster->srid);
-	success = rt_raster_same_alignment(band->raster, _rast, &aligned, NULL);
+	aligned = rt_raster_same_alignment(band->raster, _rast, NULL);
 	rt_raster_destroy(_rast);
 
-	if (!success)
-	{
-		rterror("rt_band_load_offline_data: Could not test alignment of in-db representation of out-db raster");
-		GDALClose(hdsSrc);
-		return false;
-	}
-	else if (!aligned)
+	if (!aligned)
 	{
 		rtwarn("The in-db representation of the out-db raster is not aligned. Band data may be incorrect");
 	}
@@ -1997,7 +1990,7 @@ rt_band_get_nearest_pixel(rt_band band,
 						else
 							new_pixels = (rt_pixel)rtrealloc(
 							    *npixels, sizeof(struct rt_pixel_t) * count);
-						if (new_pixels == NULL)
+						if (!new_pixels)
 						{
 							rterror(
 							    "rt_band_get_nearest_pixel: Could not allocate memory for nearest pixel(s)");
@@ -2058,7 +2051,6 @@ rt_band_get_pixel_of_value(rt_band band, int exclude_nodata_value, double *searc
 	double pixval;
 	uint32_t count = 0;
 	bool isnodata = false;
-	bool isequal = 0;
 
 	rt_pixel pixel = NULL;
 
@@ -2093,12 +2085,12 @@ rt_band_get_pixel_of_value(rt_band band, int exclude_nodata_value, double *searc
 
 			for (i = 0; i < searchcount; i++)
 			{
-				if (!rt_pixtype_compare_clamped_values(band->pixtype, searchset[i], pixval, &isequal))
+				if (!rt_pixtype_compare_clamped_values(band->pixtype, searchset[i], pixval))
 				{
 					continue;
 				}
 
-				if (FLT_NEQ(pixval, searchset[i]) || !isequal)
+				if (FLT_NEQ(pixval, searchset[i]))
 					continue;
 
 				/* match found */
@@ -2216,7 +2208,6 @@ rt_band_check_is_nodata(rt_band band)
 int
 rt_band_clamped_value_is_nodata(rt_band band, double val)
 {
-	bool isequal = 0;
 
 	assert(NULL != band);
 
@@ -2228,10 +2219,7 @@ rt_band_clamped_value_is_nodata(rt_band band, double val)
 	if (FLT_EQ(val, band->nodataval))
 		return 2;
 
-	/* ignore error from rt_pixtype_compare_clamped_values */
-	rt_pixtype_compare_clamped_values(band->pixtype, val, band->nodataval, &isequal);
-
-	return isequal ? 1 : 0;
+	return rt_pixtype_compare_clamped_values(band->pixtype, val, band->nodataval);
 }
 
 /**

@@ -31,7 +31,7 @@
 #include "librtcore_internal.h"
 
 static bool
-rt_raster_origin_on_grid(rt_raster grid, rt_raster rast, bool *aligned)
+rt_raster_origin_on_grid(rt_raster grid, rt_raster rast)
 {
 	double xr;
 	double yr;
@@ -42,7 +42,6 @@ rt_raster_origin_on_grid(rt_raster grid, rt_raster rast, bool *aligned)
 	if (!rt_raster_geopoint_to_cell(grid, rast->ipX, rast->ipY, &xr, &yr, NULL))
 	{
 		rterror("rt_raster_same_alignment: Could not get raster coordinates from spatial coordinates");
-		*aligned = false;
 		return false;
 	}
 
@@ -50,7 +49,6 @@ rt_raster_origin_on_grid(rt_raster grid, rt_raster rast, bool *aligned)
 	if (!rt_raster_cell_to_geopoint(grid, xr, yr, &xw, &yw, NULL))
 	{
 		rterror("rt_raster_same_alignment: Could not get spatial coordinates from raster coordinates");
-		*aligned = false;
 		return false;
 	}
 
@@ -58,83 +56,72 @@ rt_raster_origin_on_grid(rt_raster grid, rt_raster rast, bool *aligned)
 	RASTER_DEBUGF(4, "grid(xr, yr) = (%f, %f)", xr, yr);
 	RASTER_DEBUGF(4, "grid(xw, yw) = (%f, %f)", xw, yw);
 
-	*aligned = FLT_EQ(xw, rast->ipX) && FLT_EQ(yw, rast->ipY);
-	return true;
+	return FLT_EQ(xw, rast->ipX) && FLT_EQ(yw, rast->ipY);
 }
 
 /*
- * Return false if error occurred in function.
- * Parameter aligned returns non-zero if two rasters are aligned
+ * Return whether the rasters are aligned; rterror reports invalid geometry.
+ * A status plus answer out-parameter would duplicate that error channel.
  *
  * @param rast1 : the first raster for alignment test
  * @param rast2 : the second raster for alignment test
- * @param *aligned : non-zero value if the two rasters are aligned
  * @param *reason : reason why rasters are not aligned
  *
- * @return true if success, false if error
+ * @return true if the requested spatial relationship holds
  */
 bool
-rt_raster_same_alignment(rt_raster rast1, rt_raster rast2, bool *aligned, char **reason)
+rt_raster_same_alignment(rt_raster rast1, rt_raster rast2, char **reason)
 {
 	bool aligned1;
 	bool aligned2;
-	int err = 0;
 
 	assert(NULL != rast1);
 	assert(NULL != rast2);
-	assert(NULL != aligned);
-
-	err = 0;
 	/* same srid */
 	if (rt_raster_get_srid(rast1) != rt_raster_get_srid(rast2))
 	{
-		if (reason != NULL)
+		if (reason)
 			*reason = "The rasters have different SRIDs";
-		err = 1;
+		return false;
 	}
 	/* scales must match */
 	else if (FLT_NEQ(fabs(rast1->scaleX), fabs(rast2->scaleX)))
 	{
-		if (reason != NULL)
+		if (reason)
 			*reason = "The rasters have different scales on the X axis";
-		err = 1;
+		return false;
 	}
 	else if (FLT_NEQ(fabs(rast1->scaleY), fabs(rast2->scaleY)))
 	{
 		if (reason != NULL)
 			*reason = "The rasters have different scales on the Y axis";
-		err = 1;
+		return false;
 	}
 	/* skews must match */
 	else if (FLT_NEQ(rast1->skewX, rast2->skewX))
 	{
 		if (reason != NULL)
 			*reason = "The rasters have different skews on the X axis";
-		err = 1;
+		return false;
 	}
 	else if (FLT_NEQ(rast1->skewY, rast2->skewY))
 	{
 		if (reason != NULL)
 			*reason = "The rasters have different skews on the Y axis";
-		err = 1;
+		return false;
 	}
 
-	if (err)
+	aligned1 = rt_raster_origin_on_grid(rast2, rast1);
+	aligned2 = rt_raster_origin_on_grid(rast1, rast2);
+	if (aligned1 && aligned2)
 	{
-		*aligned = 0;
+		if (reason)
+			*reason = "The rasters are aligned";
 		return true;
 	}
 
-	if (!rt_raster_origin_on_grid(rast2, rast1, &aligned1))
-	{
-		*aligned = 0;
-		return false;
-	}
-	if (!rt_raster_origin_on_grid(rast1, rast2, &aligned2))
-	{
-		*aligned = 0;
-		return false;
-	}
+	if (reason)
+		*reason = "The rasters (pixel corner coordinates) are not aligned";
 
 	/*
 	 * Scale and skew equality are tolerance based.  Requiring both origins
@@ -142,20 +129,7 @@ rt_raster_same_alignment(rt_raster rast1, rt_raster rast2, bool *aligned, char *
 	 * without accepting pairs that later directional offset calculations
 	 * cannot place safely.
 	 */
-	if (aligned1 && aligned2)
-	{
-		if (reason != NULL)
-			*reason = "The rasters are aligned";
-		*aligned = 1;
-		return true;
-	}
-
-	/* no alignment */
-	if (reason != NULL)
-		*reason = "The rasters (pixel corner coordinates) are not aligned";
-
-	*aligned = 0;
-	return true;
+	return false;
 }
 
 /******************************************************************************
@@ -167,23 +141,17 @@ rt_raster_geos_spatial_relationship(rt_raster rast1,
 				    int nband1,
 				    rt_raster rast2,
 				    int nband2,
-				    rt_geos_spatial_test testtype,
-				    bool *testresult)
+				    rt_geos_spatial_test testtype)
 {
 	LWMPOLY *surface1 = NULL;
 	LWMPOLY *surface2 = NULL;
 	GEOSGeometry *geom1 = NULL;
 	GEOSGeometry *geom2 = NULL;
 	int rtn = 0;
-	int flag = 0;
-	/* No out parameter: rterror reports invalid input and GEOS/allocation errors; false is safe if a C handler
-	 * returns. */
-
 	RASTER_DEBUG(3, "Starting");
 
 	assert(NULL != rast1);
 	assert(NULL != rast2);
-	assert(NULL != testresult);
 
 	if (nband1 < 0 && nband2 < 0)
 	{
@@ -195,9 +163,6 @@ rt_raster_geos_spatial_relationship(rt_raster rast1,
 		assert(nband1 >= 0 && nband1 < rt_raster_get_num_bands(rast1));
 		assert(nband2 >= 0 && nband2 < rt_raster_get_num_bands(rast2));
 	}
-
-	/* initialize to zero, false result of spatial relationship test */
-	*testresult = 0;
 
 	/* same srid */
 	if (rt_raster_get_srid(rast1) != rt_raster_get_srid(rast2))
@@ -223,14 +188,14 @@ rt_raster_geos_spatial_relationship(rt_raster rast1,
 		return false;
 	}
 
-	/* either surface is NULL, spatial relationship test is false */
+	/* A missing surface has no spatial relationship. */
 	if (surface1 == NULL || surface2 == NULL)
 	{
 		if (surface1 != NULL)
 			lwmpoly_free(surface1);
 		if (surface2 != NULL)
 			lwmpoly_free(surface2);
-		return true;
+		return false;
 	}
 
 	/* convert LWMPOLY to GEOSGeometry */
@@ -253,7 +218,6 @@ rt_raster_geos_spatial_relationship(rt_raster rast1,
 		return false;
 	}
 
-	flag = 0;
 	switch (testtype)
 	{
 	case GSR_OVERLAPS:
@@ -276,8 +240,9 @@ rt_raster_geos_spatial_relationship(rt_raster rast1,
 		break;
 	default:
 		rterror("rt_raster_geos_spatial_relationship: Unknown or unsupported GEOS spatial relationship test");
-		flag = -1;
-		break;
+		GEOSGeom_destroy(geom1);
+		GEOSGeom_destroy(geom2);
+		return false;
 	}
 	GEOSGeom_destroy(geom1);
 	GEOSGeom_destroy(geom2);
@@ -287,20 +252,9 @@ rt_raster_geos_spatial_relationship(rt_raster rast1,
 	{
 		rterror(
 		    "rt_raster_geos_spatial_relationship: Could not run the appropriate GEOS spatial relationship test");
-		flag = false;
+		return false;
 	}
-	/* spatial relationship test ran fine */
-	else if (flag >= 0)
-	{
-		if (rtn != 0)
-			*testresult = 1;
-		flag = true;
-	}
-	/* flag < 0 for when testtype is unknown */
-	else
-		flag = false;
-
-	return flag;
+	return rtn != 0;
 }
 
 /**
@@ -317,14 +271,14 @@ rt_raster_geos_spatial_relationship(rt_raster rast1,
  *   if nband2 gte zero, nband1 must be gte zero
  * @param overlaps : non-zero value if the two rasters' bands overlaps
  *
- * @return true if success, false if error
+ * @return true if the rasters overlap
  */
 bool
-rt_raster_overlaps(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *overlaps)
+rt_raster_overlaps(rt_raster rast1, int nband1, rt_raster rast2, int nband2)
 {
 	RASTER_DEBUG(3, "Starting");
 
-	return rt_raster_geos_spatial_relationship(rast1, nband1, rast2, nband2, GSR_OVERLAPS, overlaps);
+	return rt_raster_geos_spatial_relationship(rast1, nband1, rast2, nband2, GSR_OVERLAPS);
 }
 
 /**
@@ -341,14 +295,14 @@ rt_raster_overlaps(rt_raster rast1, int nband1, rt_raster rast2, int nband2, boo
  *   if nband2 gte zero, nband1 must be gte zero
  * @param touches : non-zero value if the two rasters' bands touch
  *
- * @return true if success, false if error
+ * @return true if the rasters touch
  */
 bool
-rt_raster_touches(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *touches)
+rt_raster_touches(rt_raster rast1, int nband1, rt_raster rast2, int nband2)
 {
 	RASTER_DEBUG(3, "Starting");
 
-	return rt_raster_geos_spatial_relationship(rast1, nband1, rast2, nband2, GSR_TOUCHES, touches);
+	return rt_raster_geos_spatial_relationship(rast1, nband1, rast2, nband2, GSR_TOUCHES);
 }
 
 /**
@@ -365,14 +319,14 @@ rt_raster_touches(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool
  *   if nband2 gte zero, nband1 must be gte zero
  * @param contains : non-zero value if rast1 contains rast2
  *
- * @return true if success, false if error
+ * @return true if the first raster contains the second
  */
 bool
-rt_raster_contains(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *contains)
+rt_raster_contains(rt_raster rast1, int nband1, rt_raster rast2, int nband2)
 {
 	RASTER_DEBUG(3, "Starting");
 
-	return rt_raster_geos_spatial_relationship(rast1, nband1, rast2, nband2, GSR_CONTAINS, contains);
+	return rt_raster_geos_spatial_relationship(rast1, nband1, rast2, nband2, GSR_CONTAINS);
 }
 
 /**
@@ -389,14 +343,14 @@ rt_raster_contains(rt_raster rast1, int nband1, rt_raster rast2, int nband2, boo
  *   if nband2 gte zero, nband1 must be gte zero
  * @param contains : non-zero value if rast1 contains properly rast2
  *
- * @return true if success, false if error
+ * @return true if the first raster properly contains the second
  */
 bool
-rt_raster_contains_properly(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *contains)
+rt_raster_contains_properly(rt_raster rast1, int nband1, rt_raster rast2, int nband2)
 {
 	RASTER_DEBUG(3, "Starting");
 
-	return rt_raster_geos_spatial_relationship(rast1, nband1, rast2, nband2, GSR_CONTAINSPROPERLY, contains);
+	return rt_raster_geos_spatial_relationship(rast1, nband1, rast2, nband2, GSR_CONTAINSPROPERLY);
 }
 
 /**
@@ -413,14 +367,14 @@ rt_raster_contains_properly(rt_raster rast1, int nband1, rt_raster rast2, int nb
  *   if nband2 gte zero, nband1 must be gte zero
  * @param covers : non-zero value if rast1 covers rast2
  *
- * @return true if success, false if error
+ * @return true if the first raster covers the second
  */
 bool
-rt_raster_covers(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *covers)
+rt_raster_covers(rt_raster rast1, int nband1, rt_raster rast2, int nband2)
 {
 	RASTER_DEBUG(3, "Starting");
 
-	return rt_raster_geos_spatial_relationship(rast1, nband1, rast2, nband2, GSR_COVERS, covers);
+	return rt_raster_geos_spatial_relationship(rast1, nband1, rast2, nband2, GSR_COVERS);
 }
 
 /**
@@ -437,14 +391,14 @@ rt_raster_covers(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool 
  *   if nband2 gte zero, nband1 must be gte zero
  * @param coveredby : non-zero value if rast1 is covered by rast2
  *
- * @return true if success, false if error
+ * @return true if the first raster is covered by the second
  */
 bool
-rt_raster_coveredby(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *coveredby)
+rt_raster_coveredby(rt_raster rast1, int nband1, rt_raster rast2, int nband2)
 {
 	RASTER_DEBUG(3, "Starting");
 
-	return rt_raster_geos_spatial_relationship(rast1, nband1, rast2, nband2, GSR_COVEREDBY, coveredby);
+	return rt_raster_geos_spatial_relationship(rast1, nband1, rast2, nband2, GSR_COVEREDBY);
 }
 
 /**
@@ -463,21 +417,21 @@ rt_raster_coveredby(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bo
  * @param dwithin : non-zero value if rast1 is within the specified distance
  *   of rast2
  *
- * @return true if success, false if error
+ * @return true if the distance condition holds
  */
 bool
-rt_raster_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nband2, double distance, bool *dwithin)
+rt_raster_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nband2, double distance)
 {
 	LWMPOLY *surface = NULL;
 	LWGEOM *surface1 = NULL;
 	LWGEOM *surface2 = NULL;
 	double mindist = 0;
+	bool dwithin;
 
 	RASTER_DEBUG(3, "Starting");
 
 	assert(NULL != rast1);
 	assert(NULL != rast2);
-	assert(NULL != dwithin);
 
 	if (nband1 < 0 && nband2 < 0)
 	{
@@ -490,8 +444,6 @@ rt_raster_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nban
 		assert(nband2 >= 0 && nband2 < rt_raster_get_num_bands(rast2));
 	}
 
-	/* initialize to zero, false result */
-	*dwithin = 0;
 
 	/* same srid */
 	if (rt_raster_get_srid(rast1) != rt_raster_get_srid(rast2))
@@ -531,7 +483,7 @@ rt_raster_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nban
 			lwgeom_free(surface1);
 		if (surface2 != NULL)
 			lwgeom_free(surface2);
-		return true;
+		return false;
 	}
 
 	/* get the min distance between the two surfaces */
@@ -541,12 +493,11 @@ rt_raster_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nban
 	lwgeom_free(surface2);
 
 	/* if distance >= mindist, true */
-	if (FLT_EQ(mindist, distance) || distance > mindist)
-		*dwithin = 1;
+	dwithin = FLT_EQ(mindist, distance) || distance > mindist;
 
-	RASTER_DEBUGF(3, "(mindist, distance) = (%f, %f, %d)", mindist, distance, *dwithin);
+	RASTER_DEBUGF(3, "(mindist, distance) = (%f, %f, %d)", mindist, distance, dwithin);
 
-	return true;
+	return dwithin;
 }
 
 /**
@@ -565,26 +516,21 @@ rt_raster_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nban
  * @param dfwithin : non-zero value if rast1 is fully within the specified
  *   distance of rast2
  *
- * @return true if success, false if error
+ * @return true if all points satisfy the distance condition
  */
 bool
-rt_raster_fully_within_distance(rt_raster rast1,
-				int nband1,
-				rt_raster rast2,
-				int nband2,
-				double distance,
-				bool *dfwithin)
+rt_raster_fully_within_distance(rt_raster rast1, int nband1, rt_raster rast2, int nband2, double distance)
 {
 	LWMPOLY *surface = NULL;
 	LWGEOM *surface1 = NULL;
 	LWGEOM *surface2 = NULL;
 	double maxdist = 0;
+	bool dfwithin = false;
 
 	RASTER_DEBUG(3, "Starting");
 
 	assert(NULL != rast1);
 	assert(NULL != rast2);
-	assert(NULL != dfwithin);
 
 	if (nband1 < 0 && nband2 < 0)
 	{
@@ -597,8 +543,6 @@ rt_raster_fully_within_distance(rt_raster rast1,
 		assert(nband2 >= 0 && nband2 < rt_raster_get_num_bands(rast2));
 	}
 
-	/* initialize to zero, false result */
-	*dfwithin = 0;
 
 	/* same srid */
 	if (rt_raster_get_srid(rast1) != rt_raster_get_srid(rast2))
@@ -639,7 +583,7 @@ rt_raster_fully_within_distance(rt_raster rast1,
 			lwgeom_free(surface1);
 		if (surface2 != NULL)
 			lwgeom_free(surface2);
-		return true;
+		return false;
 	}
 
 	/* get the maximum distance between the two surfaces */
@@ -649,12 +593,13 @@ rt_raster_fully_within_distance(rt_raster rast1,
 	lwgeom_free(surface2);
 
 	/* if distance >= maxdist, true */
+	dfwithin = false;
 	if (FLT_EQ(maxdist, distance) || distance > maxdist)
-		*dfwithin = 1;
+		dfwithin = true;
 
-	RASTER_DEBUGF(3, "(maxdist, distance, dfwithin) = (%f, %f, %d)", maxdist, distance, *dfwithin);
+	RASTER_DEBUGF(3, "(maxdist, distance, dfwithin) = (%f, %f, %d)", maxdist, distance, dfwithin);
 
-	return true;
+	return dfwithin;
 }
 
 /******************************************************************************
@@ -955,7 +900,7 @@ rt_raster_intersects_algorithm(rt_raster rast1,
 							{
 								RASTER_DEBUG(3, "The two rasters do intersect");
 
-								return 1;
+								return true;
 							}
 						}
 
@@ -975,7 +920,7 @@ rt_raster_intersects_algorithm(rt_raster rast1,
 							{
 								RASTER_DEBUG(3, "The two rasters touch");
 
-								return 1;
+								return true;
 							}
 						}
 					}
@@ -988,7 +933,7 @@ rt_raster_intersects_algorithm(rt_raster rast1,
 		}
 	}
 
-	return 0;
+	return false;
 }
 
 /**
@@ -1005,10 +950,10 @@ rt_raster_intersects_algorithm(rt_raster rast1,
  *   if nband2 gte zero, nband1 must be gte zero
  * @param intersects : non-zero value if the two rasters' bands intersects
  *
- * @return true if success, false if error
+ * @return true if the rasters intersect
  */
 bool
-rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, bool *intersects)
+rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2)
 {
 	int i;
 	int within = 0;
@@ -1032,6 +977,7 @@ rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, b
 	uint16_t *heightL = NULL;
 	int nbandS;
 	int nbandL;
+	bool intersects;
 	rt_band bandS = NULL;
 	rt_band bandL = NULL;
 	bool hasnodataS = false;
@@ -1069,7 +1015,6 @@ rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, b
 
 	assert(NULL != rast1);
 	assert(NULL != rast2);
-	assert(NULL != intersects);
 
 	if (nband1 < 0 && nband2 < 0)
 	{
@@ -1086,7 +1031,6 @@ rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, b
 	if (rt_raster_get_srid(rast1) != rt_raster_get_srid(rast2))
 	{
 		rterror("rt_raster_intersects: The two rasters provided have different SRIDs");
-		*intersects = 0;
 		return false;
 	}
 
@@ -1148,13 +1092,11 @@ rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, b
 			RASTER_DEBUGF(4, "convex hulls of rasters do %sintersect", rtn != 1 ? "NOT " : "");
 			if (rtn != 1)
 			{
-				*intersects = 0;
-				return true;
+				return false;
 			}
 			/* band isn't specified */
 			else if (nband1 < 0)
 			{
-				*intersects = 1;
 				return true;
 			}
 		}
@@ -1218,7 +1160,6 @@ rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, b
 	if (NULL == bandS)
 	{
 		rterror("rt_raster_intersects: Could not get band %d of the first raster", nbandS);
-		*intersects = 0;
 		return false;
 	}
 
@@ -1231,7 +1172,6 @@ rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, b
 	if (NULL == bandL)
 	{
 		rterror("rt_raster_intersects: Could not get band %d of the first raster", nbandL);
-		*intersects = 0;
 		return false;
 	}
 
@@ -1250,8 +1190,7 @@ rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, b
 	if ((hasnodataS && rt_band_get_isnodata_flag(bandS)) || (hasnodataL && rt_band_get_isnodata_flag(bandL)))
 	{
 		RASTER_DEBUG(3, "One of the two raster bands is NODATA. The two rasters do not intersect");
-		*intersects = 0;
-		return true;
+		return false;
 	}
 
 	/* special case where a raster can fit inside another raster's pixel */
@@ -1302,7 +1241,6 @@ rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, b
 							if ((hasnodataL == FALSE) || !isnodataL)
 							{
 								RASTER_DEBUG(3, "The two rasters do intersect");
-								*intersects = 1;
 								return true;
 							}
 						}
@@ -1314,23 +1252,22 @@ rt_raster_intersects(rt_raster rast1, int nband1, rt_raster rast2, int nband2, b
 	}
 
 	RASTER_DEBUG(4, "Testing smaller raster vs larger raster");
-	*intersects =
+	intersects =
 	    rt_raster_intersects_algorithm(rastS, rastL, bandS, bandL, hasnodataS, hasnodataL, nodataS, nodataL);
 
-	if (*intersects)
+	if (intersects)
 		return true;
 
 	RASTER_DEBUG(4, "Testing larger raster vs smaller raster");
-	*intersects =
+	intersects =
 	    rt_raster_intersects_algorithm(rastL, rastS, bandL, bandS, hasnodataL, hasnodataS, nodataL, nodataS);
 
-	if (*intersects)
+	if (intersects)
 		return true;
 
 	RASTER_DEBUG(3, "The two rasters do not intersect");
 
-	*intersects = 0;
-	return true;
+	return false;
 }
 
 #if POSTGIS_GEOS_VERSION >= 31400
