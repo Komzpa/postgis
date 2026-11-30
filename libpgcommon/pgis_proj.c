@@ -343,6 +343,7 @@ pgis_proj_context_for_role(bool can_read_files)
 {
 #if PGIS_PROJ_BUNDLED_FILE_API
 	static PJ_CONTEXT *bundled;
+	static PJ_CONTEXT *trusted;
 	static int last_can_read_files = -1;
 
 	if (pgis_proj_file_policy_available())
@@ -354,6 +355,8 @@ pgis_proj_context_for_role(bool can_read_files)
 		if (last_can_read_files >= 0 && last_can_read_files != can_read_files)
 		{
 			lwproj_clear_srid_cache();
+			if (trusted)
+				trusted = proj_context_destroy(trusted);
 			if (bundled)
 			{
 				bundled = proj_context_destroy(bundled);
@@ -373,6 +376,12 @@ pgis_proj_context_for_role(bool can_read_files)
 				bundled = pgis_proj_bundled_context();
 			return bundled;
 		}
+
+		/* Clone default settings into a context that can be destroyed at role
+		 * changes. Keeping PJ_DEFAULT_CTX alive left its cache outside cleanup. */
+		if (!trusted)
+			trusted = proj_context_clone(PJ_DEFAULT_CTX);
+		return trusted;
 	}
 #endif
 	return PJ_DEFAULT_CTX;
