@@ -87,7 +87,7 @@ if ($windows)
     # Windows argv uses the system code page, so rename through UTF-8 SQL instead.
     print "SKIP: shp2pgsql multibyte table-name argv case; SQL names remain covered\n";
     open(my $rename, '>', $sql) or die "Could not write $sql: $!";
-    print {$rename} qq{ALTER TABLE $OPT_SCHEMA.folded_import RENAME TO "Foldßİ列";\n};
+    print {$rename} qq{ALTER TABLE $OPT_SCHEMA.folded_import RENAME TO "foldßİ列";\n};
     print {$rename} qq{ALTER TABLE $OPT_SCHEMA.literal_import RENAME TO "Literalßİ列";\n};
     close($rename) or die "Could not finish writing $sql: $!";
     load_sql_file($sql, 1) or die "Could not rename imported tables";
