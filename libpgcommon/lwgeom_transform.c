@@ -91,6 +91,15 @@ PROJSRSDestroyPortalCache(void *portalCache)
 			proj_cache[i] = NULL;
 }
 
+void
+lwproj_clear_srid_cache(void)
+{
+	/* Drop both role caches: PROJ may share parsed grids across contexts. */
+	for (uint32_t i = 0; i < (uint32_t)lengthof(proj_cache); i++)
+		if (proj_cache[i])
+			MemoryContextDelete(proj_cache[i]->PROJSRSCacheContext);
+}
+
 /**
  * Get the Proj cache entry from the global variable if one exists.
  * If it doesn't exist, make a new blank one and return it.
