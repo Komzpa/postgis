@@ -191,16 +191,31 @@ DECLARE
 	sql text;
 	detail TEXT;
 	tmp text;
+	prior_replication_role text;
+	prior_row_security text;
 	num_updated integer;
 	proc RECORD;
+	carrier RECORD;
+	index_row RECORD;
+	index_def text;
+	generated_row RECORD;
+	default_row RECORD;
+	backup_name text;
+	type_oids oid[];
+	index_defs text[];
+	generated_rows jsonb;
+	default_rows jsonb;
+	carrier_rows jsonb;
+	snapshot_tables jsonb := '{}'::jsonb;
 	temp_attr_name TEXT := attr_name || '_tmp';
 	colname text;
+	lock_pass integer;
 	excluded_columns text[] := ARRAY['attnum', 'attname', 'attrelid'];
 BEGIN
 	BEGIN
 		-- Check if the attribute exists
 		-- Get the attribute id and number of attributes (so we can reset relnatts after adding/deleting temp attribute)
-		SELECT pg_type.typrelid attrelid, pg_class.relnatts
+		SELECT pg_type.typrelid attrelid, pg_class.relnatts, pg_attribute.attnum
 		FROM pg_catalog.pg_type
 			join pg_catalog.pg_class on pg_class.oid = pg_type.typrelid
 			join pg_catalog.pg_attribute on pg_attribute.attrelid = pg_class.oid
@@ -222,6 +237,353 @@ BEGIN
 		USING DETAIL = detail;
 		RETURN;
 	END;
+
+	IF type_name = 'topogeometry' AND attr_name = 'id'
+		AND old_attr_type = 'integer' AND new_attr_type = 'bigint' THEN
+
+		-- Scan, lock carriers, take the type lock, then rescan after concurrent
+		-- type DDL has drained. This keeps the recursive type query in one place.
+		FOR lock_pass IN 1..2 LOOP
+		WITH RECURSIVE contained_types(type_oid) AS (
+			SELECT 'topology.topogeometry'::regtype::oid
+			UNION
+			SELECT contained.oid
+			FROM contained_types AS current_type
+			JOIN pg_catalog.pg_type AS contained
+				ON contained.typbasetype = current_type.type_oid
+				OR contained.typelem = current_type.type_oid
+				OR (contained.typrelid <> 0 AND EXISTS (
+					SELECT 1
+					FROM pg_catalog.pg_attribute AS member
+					WHERE member.attrelid = contained.typrelid
+					  AND member.atttypid = current_type.type_oid
+					  AND member.attnum > 0 AND NOT member.attisdropped))
+		)
+		SELECT pg_catalog.array_agg(type_oid) INTO type_oids FROM contained_types;
+		-- Lock ordinary heap carriers in OID order before the type lock. Partition
+		-- children are heaps too and need their own row locks for CTID snapshots.
+		FOR carrier IN
+			SELECT DISTINCT c.oid, n.nspname, c.relname, c.relkind, c.relispartition
+			FROM pg_catalog.pg_class AS c
+			JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+			JOIN pg_catalog.pg_attribute AS a ON a.attrelid = c.oid
+			JOIN pg_catalog.unnest(type_oids) AS contained(type_oid)
+				ON contained.type_oid = a.atttypid
+			WHERE c.relkind = 'r'
+			  AND a.attnum > 0 AND NOT a.attisdropped
+			ORDER BY c.oid
+		LOOP
+			EXECUTE pg_catalog.format(
+				'LOCK TABLE ONLY %I.%I IN ACCESS EXCLUSIVE MODE',
+				carrier.nspname, carrier.relname);
+		END LOOP;
+		IF lock_pass = 1 THEN
+			-- LOCK TABLE rejects composite types; this paired no-op attribute
+			-- change obtains their AccessExclusiveLock before the final rescan.
+			EXECUTE pg_catalog.format(
+				'ALTER TYPE topology.%I ADD ATTRIBUTE pgis_upgrade_cache_flush boolean',
+				type_name);
+			EXECUTE pg_catalog.format(
+				'ALTER TYPE topology.%I DROP ATTRIBUTE pgis_upgrade_cache_flush',
+				type_name);
+		END IF;
+		END LOOP;
+		IF pg_catalog.current_setting('server_version_num')::integer < 170000 THEN
+			-- Reject hand-transplanting expression trees and dependency rows: catalog
+			-- dependencies are too risky to reconstruct during an extension upgrade.
+			SELECT pg_catalog.string_agg(
+				pg_catalog.format('%I.%I.%I', n.nspname, c.relname, a.attname),
+				', ' ORDER BY n.nspname, c.relname, a.attnum)
+			INTO detail
+			FROM pg_catalog.pg_attribute AS a
+			JOIN pg_catalog.pg_class AS c ON c.oid = a.attrelid
+			JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+			JOIN pg_catalog.pg_attrdef AS ad
+				ON ad.adrelid = a.attrelid AND ad.adnum = a.attnum
+			WHERE a.attgenerated = 's'
+			  AND a.attnum > 0 AND NOT a.attisdropped
+			  AND EXISTS (
+				SELECT 1
+				FROM pg_catalog.pg_attribute AS carrier_attribute
+				JOIN pg_catalog.unnest(type_oids) AS contained(type_oid)
+					ON contained.type_oid = carrier_attribute.atttypid
+				WHERE carrier_attribute.attrelid = a.attrelid
+				  AND carrier_attribute.attnum > 0
+				  AND NOT carrier_attribute.attisdropped);
+			IF detail IS NOT NULL THEN
+				RAISE EXCEPTION 'Cannot upgrade TopoGeometry while stored generated columns depend on it: %', detail
+					USING ERRCODE = 'object_not_in_prerequisite_state',
+						HINT = 'Drop the listed generated columns, run the upgrade, then add them again; their values will be recomputed.';
+			END IF;
+		END IF;
+		-- This shared inventory feeds both snapshot and rewrite passes. Materialized
+		-- views are included for the later refresh, but do not have CTID snapshots.
+		SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+			'oid', c.oid, 'nspname', n.nspname, 'relname', c.relname,
+			'relkind', c.relkind)
+			ORDER BY CASE WHEN c.relkind = 'm' THEN 2 ELSE 1 END, c.oid)
+		INTO carrier_rows
+		FROM pg_catalog.pg_class AS c
+		JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+		WHERE c.relkind IN ('r', 'p', 'm')
+		  AND EXISTS (
+			SELECT 1 FROM pg_catalog.pg_attribute AS a
+			JOIN pg_catalog.unnest(type_oids) AS contained(type_oid)
+				ON contained.type_oid = a.atttypid
+			WHERE a.attrelid = c.oid
+			  AND a.attnum > 0 AND NOT a.attisdropped);
+
+		SELECT pg_catalog.array_agg(pg_catalog.pg_get_indexdef(idx.oid)) INTO index_defs
+		FROM pg_catalog.pg_depend AS d
+		JOIN pg_catalog.pg_class AS idx ON idx.oid = d.objid
+		WHERE d.classid = 'pg_catalog.pg_class'::regclass
+		  AND d.objsubid = 0
+		  AND d.refclassid = 'pg_catalog.pg_class'::regclass
+		  AND d.refobjid = proc.attrelid
+		  AND d.refobjsubid = proc.attnum
+		  AND idx.relkind IN ('i', 'I')
+		  AND NOT EXISTS (
+			SELECT 1 FROM pg_catalog.pg_inherits AS inheritance
+			WHERE inheritance.inhrelid = idx.oid)
+		  AND NOT EXISTS (
+			SELECT 1 FROM pg_catalog.pg_constraint AS con
+			WHERE con.conindid = idx.oid);
+		-- ALTER TYPE rewrites positional composite defaults using the old field
+		-- type. Reparse the saved expressions after the new descriptor is ready;
+		-- keep volatile calls in the expression rather than evaluating them now.
+			SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+				'schema_name', n.nspname, 'relation_name', c.relname,
+				'column_name', a.attname, 'default_expression',
+				pg_catalog.pg_get_expr(ad.adbin, ad.adrelid))) INTO default_rows
+			FROM pg_catalog.pg_attrdef AS ad
+			JOIN pg_catalog.pg_attribute AS a
+				ON a.attrelid = ad.adrelid AND a.attnum = ad.adnum
+			JOIN pg_catalog.pg_class AS c ON c.oid = a.attrelid
+			JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+			JOIN pg_catalog.pg_type AS t ON t.oid = a.atttypid
+			JOIN pg_catalog.unnest(type_oids) AS contained(type_oid)
+				ON contained.type_oid = a.atttypid
+			WHERE t.typtype = 'c';
+		SELECT pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object(
+			'schema_name', n.nspname, 'relation_name', c.relname,
+			'column_name', a.attname, 'expression',
+			pg_catalog.pg_get_expr(ad.adbin, ad.adrelid))) INTO generated_rows
+		FROM pg_catalog.pg_attrdef AS ad
+		JOIN pg_catalog.pg_attribute AS a
+			ON a.attrelid = ad.adrelid AND a.attnum = ad.adnum
+		JOIN pg_catalog.pg_class AS c ON c.oid = a.attrelid
+		JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+		WHERE a.attgenerated = 's'
+		  AND EXISTS (
+			SELECT 1
+			FROM pg_catalog.pg_attribute AS carrier_attribute
+			JOIN pg_catalog.unnest(type_oids) AS contained(type_oid)
+				ON contained.type_oid = carrier_attribute.atttypid
+			WHERE carrier_attribute.attrelid = a.attrelid
+			  AND carrier_attribute.attnum > 0
+			  AND NOT carrier_attribute.attisdropped);
+		FOR index_row IN
+			SELECT idx.oid, ns.nspname, idx.relname
+			FROM pg_catalog.pg_depend AS d
+			JOIN pg_catalog.pg_class AS idx ON idx.oid = d.objid
+			JOIN pg_catalog.pg_namespace AS ns ON ns.oid = idx.relnamespace
+			WHERE d.classid = 'pg_catalog.pg_class'::regclass
+			  AND d.objsubid = 0
+			  AND d.refclassid = 'pg_catalog.pg_class'::regclass
+			  AND d.refobjid = proc.attrelid
+			  AND d.refobjsubid = proc.attnum
+			  AND idx.relkind IN ('i', 'I')
+			  AND NOT EXISTS (
+				SELECT 1 FROM pg_catalog.pg_inherits AS inheritance
+				WHERE inheritance.inhrelid = idx.oid)
+			  AND NOT EXISTS (
+				SELECT 1 FROM pg_catalog.pg_constraint AS con
+				WHERE con.conindid = idx.oid)
+		LOOP
+			EXECUTE pg_catalog.format('DROP INDEX %I.%I', index_row.nspname, index_row.relname);
+		END LOOP;
+
+		-- A TopoGeometry may be nested in domains, arrays, or composite values.
+		-- Save every heap carrier in the shared inventory before its descriptor changes.
+		FOR carrier IN
+			SELECT * FROM pg_catalog.jsonb_to_recordset(COALESCE(carrier_rows, '[]'::jsonb))
+			AS c(oid bigint, nspname text, relname text, relkind text)
+		LOOP
+			IF carrier.relkind IN ('r', 'p') THEN
+				-- Snapshot by CTID while holding ACCESS EXCLUSIVE: it keeps each
+				-- row tied to its saved values while the composite descriptor changes.
+				SELECT string_agg(
+					pg_catalog.format('%L, pg_catalog.to_jsonb(t.%I)', a.attname, a.attname),
+					', ' ORDER BY a.attnum)
+				INTO sql
+				FROM pg_catalog.pg_attribute AS a
+				JOIN pg_catalog.unnest(type_oids) AS contained(type_oid)
+					ON contained.type_oid = a.atttypid
+				WHERE a.attrelid = carrier.oid
+				  AND a.attnum > 0 AND NOT a.attisdropped;
+				LOOP
+					backup_name := 'pgis_tgu_' || pg_catalog.md5(
+						pg_catalog.random()::text || pg_catalog.clock_timestamp()::text ||
+						pg_catalog.pg_backend_pid()::text || carrier.oid::text);
+					EXIT WHEN pg_catalog.to_regclass(pg_catalog.format('topology.%I', backup_name)) IS NULL;
+				END LOOP;
+				-- Ordinary tables work in the security-restricted upgrade context;
+				-- the transaction drops them on success or failure, at the cost of
+				-- writing these snapshots to WAL once more. Their create and drop
+				-- stay in this transaction, so concurrent pg_dump and FOR ALL TABLES
+				-- publication see neither the tables nor their rows.
+				EXECUTE pg_catalog.format(
+					'CREATE TABLE topology.%I AS '
+					'SELECT t.ctid AS row_ctid, pg_catalog.jsonb_build_object(%s) AS row_values '
+					'FROM ONLY %I.%I AS t', backup_name, sql,
+					carrier.nspname, carrier.relname);
+				snapshot_tables := snapshot_tables || pg_catalog.jsonb_build_object(carrier.oid::text, backup_name);
+			END IF;
+		END LOOP;
+		-- Keep the attribute number stable: appending a replacement changes the
+		-- meaning of positional composite defaults and stored expression trees.
+		UPDATE pg_catalog.pg_attribute AS old_attribute
+		SET atttypid = new_type.oid,
+			attlen = new_type.typlen,
+			attbyval = new_type.typbyval,
+			attalign = new_type.typalign,
+			attstorage = new_type.typstorage,
+			attndims = 0,
+			atttypmod = -1,
+			attcollation = new_type.typcollation
+		FROM pg_catalog.pg_type AS new_type
+		WHERE old_attribute.attrelid = proc.attrelid
+		  AND old_attribute.attnum = proc.attnum
+		  AND new_type.oid = 'pg_catalog.int8'::regtype;
+		IF NOT FOUND THEN
+			RAISE EXCEPTION 'Could not change %.% attribute type in place',
+				type_name, attr_name;
+		END IF;
+		-- Refresh the composite descriptor before reparsing generated expressions.
+		EXECUTE pg_catalog.format(
+			'ALTER TYPE topology.%I ADD ATTRIBUTE pgis_upgrade_cache_flush boolean',
+			type_name);
+		EXECUTE pg_catalog.format(
+			'ALTER TYPE topology.%I DROP ATTRIBUTE pgis_upgrade_cache_flush',
+			type_name);
+		-- Refresh carrier row descriptors after changing the member type. This
+		-- metadata-only add/drop keeps generated-column dependencies and CTIDs
+		-- intact while invalidating cached composite row layouts. Inheritance
+		-- children are skipped because ALTER TABLE on the root refreshes them.
+		FOR carrier IN
+			SELECT DISTINCT c.oid, n.nspname, c.relname, c.relkind
+			FROM pg_catalog.pg_class AS c
+			JOIN pg_catalog.pg_namespace AS n ON n.oid = c.relnamespace
+			JOIN pg_catalog.pg_attribute AS a ON a.attrelid = c.oid
+			JOIN pg_catalog.unnest(type_oids) AS contained(type_oid)
+				ON contained.type_oid = a.atttypid
+			WHERE c.relkind IN ('r', 'p') AND NOT c.relispartition
+			  AND a.attnum > 0 AND NOT a.attisdropped
+			  AND NOT EXISTS (
+				SELECT 1
+				FROM pg_catalog.pg_inherits AS inheritance
+				JOIN pg_catalog.pg_attribute AS parent_attribute
+				  ON parent_attribute.attrelid = inheritance.inhparent
+				JOIN pg_catalog.unnest(type_oids) AS parent_type(type_oid)
+				  ON parent_type.type_oid = parent_attribute.atttypid
+				WHERE inheritance.inhrelid = c.oid
+				  AND parent_attribute.attnum > 0
+				  AND NOT parent_attribute.attisdropped)
+			ORDER BY c.oid
+		LOOP
+			LOOP
+				backup_name := 'pgis_tgu_' || pg_catalog.md5(
+					pg_catalog.random()::text || pg_catalog.clock_timestamp()::text ||
+					pg_catalog.pg_backend_pid()::text || carrier.oid::text);
+				EXIT WHEN NOT EXISTS (
+					SELECT 1 FROM pg_catalog.pg_attribute
+					WHERE attrelid = carrier.oid AND attname = backup_name);
+			END LOOP;
+			EXECUTE pg_catalog.format(
+				'ALTER TABLE %s %I.%I ADD COLUMN %I boolean',
+				CASE WHEN carrier.relkind = 'p' OR EXISTS (
+					SELECT 1 FROM pg_catalog.pg_inherits
+					WHERE inhparent = carrier.oid) THEN '' ELSE 'ONLY' END,
+				carrier.nspname, carrier.relname, backup_name);
+			EXECUTE pg_catalog.format(
+				'ALTER TABLE %s %I.%I DROP COLUMN %I',
+				CASE WHEN carrier.relkind = 'p' OR EXISTS (
+					SELECT 1 FROM pg_catalog.pg_inherits
+					WHERE inhparent = carrier.oid) THEN '' ELSE 'ONLY' END,
+				carrier.nspname, carrier.relname, backup_name);
+		END LOOP;
+		FOR generated_row IN
+			SELECT * FROM pg_catalog.jsonb_to_recordset(COALESCE(generated_rows, '[]'::jsonb))
+			AS g(schema_name text, relation_name text, column_name text, expression text)
+		LOOP
+			IF pg_catalog.current_setting('server_version_num')::integer >= 170000 THEN
+				EXECUTE pg_catalog.format(
+					'ALTER TABLE %I.%I ALTER COLUMN %I SET EXPRESSION AS (%s)',
+					generated_row.schema_name, generated_row.relation_name,
+					generated_row.column_name, generated_row.expression);
+			END IF;
+		END LOOP;
+
+		-- Suppress application row triggers only during internal rewriting;
+		-- migration DDL and its event triggers must remain visible to the caller.
+		prior_replication_role := pg_catalog.current_setting('session_replication_role');
+		prior_row_security := pg_catalog.current_setting('row_security');
+		PERFORM pg_catalog.set_config('session_replication_role', 'replica', true);
+		PERFORM pg_catalog.set_config('row_security', 'off', true);
+		-- Reuse the same carrier inventory; materialized views are refreshed last,
+		-- while table rows are restored from their CTID snapshots.
+		FOR carrier IN
+			SELECT * FROM pg_catalog.jsonb_to_recordset(COALESCE(carrier_rows, '[]'::jsonb))
+			AS c(oid bigint, nspname text, relname text, relkind text)
+		LOOP
+			IF carrier.relkind = 'm' THEN
+				EXECUTE pg_catalog.format(
+					'REFRESH MATERIALIZED VIEW %I.%I',
+					carrier.nspname, carrier.relname);
+			ELSE
+				SELECT string_agg(
+					pg_catalog.format(
+						'%I = (pg_catalog.jsonb_populate_record(NULL::%I.%I, b.row_values)).%I',
+						a.attname, carrier.nspname, carrier.relname, a.attname),
+					', ' ORDER BY a.attnum)
+				INTO sql
+				FROM pg_catalog.pg_attribute AS a
+				JOIN pg_catalog.unnest(type_oids) AS contained(type_oid)
+					ON contained.type_oid = a.atttypid
+				WHERE a.attrelid = carrier.oid
+				  AND a.attnum > 0 AND NOT a.attisdropped;
+				EXECUTE pg_catalog.format(
+					'UPDATE ONLY %I.%I AS t SET %s FROM topology.%I AS b WHERE t.ctid = b.row_ctid',
+					carrier.nspname, carrier.relname, sql,
+					snapshot_tables ->> carrier.oid::text);
+			GET DIAGNOSTICS num_updated = ROW_COUNT;
+			EXECUTE pg_catalog.format(
+				'DROP TABLE topology.%I', snapshot_tables ->> carrier.oid::text);
+			END IF;
+		END LOOP;
+		-- These transaction-local settings also roll back if any rewrite fails.
+		PERFORM pg_catalog.set_config('row_security', prior_row_security, true);
+		PERFORM pg_catalog.set_config('session_replication_role', prior_replication_role, true);
+
+		FOR default_row IN
+			SELECT * FROM pg_catalog.jsonb_to_recordset(COALESCE(default_rows, '[]'::jsonb))
+			AS d(schema_name text, relation_name text, column_name text, default_expression text)
+		LOOP
+			EXECUTE pg_catalog.format(
+				'ALTER TABLE %I.%I ALTER COLUMN %I SET DEFAULT %s',
+				default_row.schema_name, default_row.relation_name,
+				default_row.column_name, default_row.default_expression);
+		END LOOP;
+
+		FOREACH index_def IN ARRAY COALESCE(index_defs, ARRAY[]::text[])
+		LOOP
+			EXECUTE index_def;
+		END LOOP;
+
+		RAISE INFO 'Upgraded %.% from % to % with stored values rewritten',
+			type_name, attr_name, old_attr_type, new_attr_type;
+		RETURN;
+	END IF;
 
 	BEGIN
 		-- Add a temporary attribute with the required type

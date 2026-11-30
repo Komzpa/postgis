@@ -118,6 +118,12 @@ than 3.6 these three functions need VSICURL for every /vsi path other than
           (Darafei Praliaskouski)
  - GT-1095, [raster] Check pixel-search and band-operation results (Darafei
           Praliaskouski)
+ - #6142, GT-1109, GT-1034, [topology] Upgrading from 3.5 or older keeps
+          TopoGeometry values by changing the id attribute to bigint in place
+          and rewriting carrier rows; PostgreSQL older than 17 refuses while
+          stored generated columns depend on TopoGeometry, so drop them first;
+          earlier upgrades may already have damaged values that cannot be
+          recovered (reported by Regina Obe; fixed by Darafei Praliaskouski)
  - #5772, GT-891, GH-904, [geometry] ST_LineCrossingDirection orders crossings
           along the second line, fixing the sign when crossings share a segment
           (reported by fkcheng; fixed by Darafei Praliaskouski)
