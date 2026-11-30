@@ -23,6 +23,23 @@
 
 #include "CUnit/Basic.h"
 #include "cu_tester.h"
+#include "../../loader/rtloader_encoding.h"
+
+#ifdef POSTGIS_PGSQL_VERSION
+#include "mb/pg_wchar.h"
+#endif
+
+static void
+test_ascii_casefold_preserves_multibyte_trail(void)
+{
+#ifdef POSTGIS_PGSQL_VERSION
+	char value[] = {'R', (char)0x83, 'A', '\0'};
+	rtloader_ascii_strtolower_encoding(value, PG_SJIS);
+	CU_ASSERT_EQUAL(value[0], 'r');
+	CU_ASSERT_EQUAL((unsigned char)value[1], 0x83);
+	CU_ASSERT_EQUAL(value[2], 'A');
+#endif
+}
 
 static void
 test_rgb_to_hsv(void)
@@ -191,6 +208,7 @@ misc_suite_setup(void)
 {
 	CU_pSuite suite = CU_add_suite("misc", NULL, NULL);
 	PG_ADD_TEST(suite, test_rgb_to_hsv);
+	PG_ADD_TEST(suite, test_ascii_casefold_preserves_multibyte_trail);
 	PG_ADD_TEST(suite, test_hsv_to_rgb);
 	PG_ADD_TEST(suite, test_util_gdal_open);
 	PG_ADD_TEST(suite, test_util_gdal_path_policy);

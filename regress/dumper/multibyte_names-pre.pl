@@ -10,10 +10,16 @@ local $ENV{PGCLIENTENCODING} = 'UTF8';
 my $dir = tempdir('multibyte-names-XXXXXX',
     DIR => ($ENV{PGIS_REG_TMPDIR} || File::Spec->tmpdir()), CLEANUP => 1);
 my $shape = File::Spec->catfile($dir, 'data');
-my $query = qq{SELECT 7 AS "1234567_01", 8 AS "12345678", 9 AS "12345678列",
-    ${OPT_SCHEMA}.ST_Point(1, 2) AS geom};
+my $table = 'multibyte_names_' . $$;
+my $create_sql = File::Spec->catfile($dir, 'create.sql');
+open(my $create, '>', $create_sql) or die "Could not write $create_sql: $!";
+print {$create} qq{CREATE TABLE "$table" AS
+SELECT 7 AS "1234567_01", 8 AS "12345678", 9 AS "12345678列",
+    ${OPT_SCHEMA}.ST_Point(1, 2) AS geom;\n};
+close($create) or die "Could not finish writing $create_sql: $!";
+load_sql_file($create_sql, 1) or die "Could not create $table";
 
-system(pgsql2shp(), '-f', $shape, $DB, $query) == 0
+system(pgsql2shp(), '-f', $shape, $DB, "$OPT_SCHEMA.$table") == 0
     or die "Could not dump multibyte names";
 
 open(my $dbf, '<:raw', "$shape.dbf") or die "Could not read $shape.dbf: $!";
@@ -46,6 +52,8 @@ for my $index (0 .. 2)
     $value_offset += $width;
 }
 close($dbf);
+system('psql', '--no-psqlrc', '--quiet', '-d', $DB, '-c', "DROP TABLE $OPT_SCHEMA.\"$table\"") == 0
+    or die "Could not drop $table";
 
 my $collision_query = 'SELECT ' . join(', ', map { "$_ AS \"abcdefghij_$_\"" } 1 .. 102);
 my $stderr = gensym;
@@ -60,7 +68,7 @@ die "Missing unique-name error: $output$errors"
     unless "$output$errors" =~ /Unable to generate a unique DBF field name/;
 
 my $sql = File::Spec->catfile($dir, 'import.sql');
-foreach my $mode (['Foldßİ列'], ['Literalßİ列', '-k'])
+foreach my $mode (['folded_import'], ['literal_import', '-k'])
 {
     my ($table, @opts) = @$mode;
     open(my $loader, '-|', shp2pgsql(), '-W', 'UTF-8', @opts, "$shape.shp",
