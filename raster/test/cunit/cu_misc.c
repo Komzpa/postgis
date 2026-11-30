@@ -26,9 +26,12 @@
 #include "../../loader/rtloader_encoding.h"
 
 #ifdef POSTGIS_PGSQL_VERSION
-/* pg_wchar.h uses PostgreSQL server types provided by postgres.h. */
-#include "postgres.h"
-#include "mb/pg_wchar.h"
+/* Keep server headers out of this GDAL-linked frontend test: both define stat. */
+enum
+{
+	TEST_PG_UTF8 = 6,
+	TEST_PG_SJIS = 35
+};
 #endif
 
 static void
@@ -36,13 +39,13 @@ test_ascii_casefold_preserves_multibyte_trail(void)
 {
 #ifdef POSTGIS_PGSQL_VERSION
 	char value[] = {'R', (char)0x83, 'A', '\0'};
-	rtloader_ascii_strtolower_encoding(value, PG_SJIS);
+	rtloader_ascii_strtolower_encoding(value, TEST_PG_SJIS);
 	CU_ASSERT_EQUAL(value[0], 'r');
 	CU_ASSERT_EQUAL((unsigned char)value[1], 0x83);
 	CU_ASSERT_EQUAL(value[2], 'A');
 
 	char utf8[] = "Foldßİ列";
-	rtloader_ascii_strtolower_encoding(utf8, PG_UTF8);
+	rtloader_ascii_strtolower_encoding(utf8, TEST_PG_UTF8);
 	CU_ASSERT_STRING_EQUAL(utf8, "foldßİ列");
 #endif
 }
