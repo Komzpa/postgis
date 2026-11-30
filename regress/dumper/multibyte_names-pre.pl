@@ -19,7 +19,7 @@ SELECT 7 AS "1234567_01", 8 AS "12345678", 9 AS "12345678列",
 close($create) or die "Could not finish writing $create_sql: $!";
 load_sql_file($create_sql, 1) or die "Could not create $table";
 
-system(pgsql2shp(), '-f', $shape, $DB, $table) == 0
+system(pgsql2shp(), '-f', $shape, $DB, "$OPT_SCHEMA.$table") == 0
     or die "Could not dump multibyte names";
 
 open(my $dbf, '<:raw', "$shape.dbf") or die "Could not read $shape.dbf: $!";
@@ -52,7 +52,7 @@ for my $index (0 .. 2)
     $value_offset += $width;
 }
 close($dbf);
-system('psql', '--no-psqlrc', '--quiet', '-d', $DB, '-c', "DROP TABLE \"$table\"") == 0
+system('psql', '--no-psqlrc', '--quiet', '-d', $DB, '-c', "DROP TABLE $OPT_SCHEMA.\"$table\"") == 0
     or die "Could not drop $table";
 
 my $collision_query = 'SELECT ' . join(', ', map { "$_ AS \"abcdefghij_$_\"" } 1 .. 102);
