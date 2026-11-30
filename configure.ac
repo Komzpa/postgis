@@ -1160,10 +1160,29 @@ AC_ARG_WITH([projdatadir],
 	[PROJ_PKG_DATA="$withval"
 	 PROJ_PKG_DATA_EXPLICIT=yes
 	 AC_DEFINE([POSTGIS_PROJ_PKG_DATA_EXPLICIT], [1], [Use only the specified PROJ package data directory])],
-	[if test -n "$PROJDIR"; then
+	[PROJ_PKG_DATA=
+	 if test -n "$PKG_CONFIG"; then
+		PROJ_PKG_DATA_CANDIDATE=`$PKG_CONFIG --variable=datadir proj 2>/dev/null`
+		case "$PROJ_PKG_DATA_CANDIDATE" in
+			/*) if test -f "$PROJ_PKG_DATA_CANDIDATE/proj.db"; then PROJ_PKG_DATA="$PROJ_PKG_DATA_CANDIDATE"; fi ;;
+		esac
+		if test -z "$PROJ_PKG_DATA"; then
+			PROJ_PREFIX=`$PKG_CONFIG --variable=prefix proj 2>/dev/null`
+			if test -n "$PROJ_PREFIX" && test -f "$PROJ_PREFIX/share/proj/proj.db"; then
+				PROJ_PKG_DATA="$PROJ_PREFIX/share/proj"
+			fi
+		fi
+	fi
+	if test -z "$PROJ_PKG_DATA" && test -n "$PROJDIR" && test -f "$PROJDIR/share/proj/proj.db"; then
 		PROJ_PKG_DATA="$PROJDIR/share/proj"
-	elif test -n "$PKG_CONFIG"; then
-		PROJ_PKG_DATA=`$PKG_CONFIG --variable=datadir proj`
+	fi
+	if test -z "$PROJ_PKG_DATA" && command -v projinfo >/dev/null 2>&1; then
+		 dnl Prefer PROJ's own search paths; pkg-config is absent in some supported images.
+		PROJ_PKG_DATA=`projinfo --searchpaths 2>/dev/null | while IFS= read -r proj_path; do
+			case "$proj_path" in
+				/*) if test -f "$proj_path/proj.db"; then echo "$proj_path"; break; fi ;;
+			esac
+		done`
 	fi])
 if test "$MINGWBUILD" = 1 && test -n "$PROJ_PKG_DATA" && command -v cygpath >/dev/null; then
 	PROJ_PKG_DATA=$(cygpath -m "$PROJ_PKG_DATA")
@@ -1172,16 +1191,20 @@ PROJ_PKG_DATA=$(printf '%s' "$PROJ_PKG_DATA" | sed 's,/*$,,')
 dnl Packaging-only builds without PostgreSQL do not need a runtime PROJ data path.
 if test "x$PG_CONFIG" != "xno"; then
 	case "$PROJ_PKG_DATA" in
+		"") ;;
 		/*|[[A-Za-z]]:[[\\/]]*) ;;
 		*) AC_MSG_ERROR([PROJ package data directory "$PROJ_PKG_DATA" is not an absolute path; set --with-projdatadir]) ;;
 	esac
-	if test ! -f "$PROJ_PKG_DATA/proj.db"; then
+	if test -n "$PROJ_PKG_DATA" && test ! -f "$PROJ_PKG_DATA/proj.db"; then
 		if test "x$PROJ_PKG_DATA_EXPLICIT" = "xyes"; then
 			 dnl Explicit paths can name data staged for runtime or a cross build.
 			AC_MSG_WARN([PROJ package data directory "$PROJ_PKG_DATA" does not contain proj.db at build time])
 		else
-			AC_MSG_ERROR([PROJ package data directory "$PROJ_PKG_DATA" does not contain proj.db; set --with-projdatadir])
+			AC_MSG_WARN([PROJ package data directory "$PROJ_PKG_DATA" does not contain proj.db; set --with-projdatadir])
 		fi
+	fi
+	elif test -z "$PROJ_PKG_DATA" && test "x$PROJ_PKG_DATA_EXPLICIT" != "xyes"; then
+		AC_MSG_WARN([could not determine the PROJ data directory; set --with-projdatadir for ordinary-role PROJ operations])
 	fi
 fi
 AC_DEFINE_UNQUOTED([POSTGIS_PROJ_PKG_DATA], ["$PROJ_PKG_DATA"], [Trusted PROJ package data directory])
