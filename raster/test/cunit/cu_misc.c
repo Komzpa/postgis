@@ -26,6 +26,8 @@
 #include "../../loader/rtloader_encoding.h"
 
 #ifdef POSTGIS_PGSQL_VERSION
+/* pg_wchar.h uses PostgreSQL server types provided by postgres.h. */
+#include "postgres.h"
 #include "mb/pg_wchar.h"
 #endif
 
