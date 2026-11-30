@@ -86,7 +86,8 @@ PROJSRSDestroyPortalCache(void *portalCache)
 		if (cache->PROJSRSCache[i].projection)
 			PROJSRSDestroyPJ(cache->PROJSRSCache[i].projection);
 	}
-	for (uint32_t i = 0; i < (uint32_t)lengthof(proj_cache); i++)
+	const uint32_t cache_count = lengthof(proj_cache);
+	for (uint32_t i = 0; i < cache_count; i++)
 		if (proj_cache[i] == cache)
 			proj_cache[i] = NULL;
 }
@@ -95,7 +96,8 @@ void
 lwproj_clear_srid_cache(void)
 {
 	/* Drop both role caches: PROJ may share parsed grids across contexts. */
-	for (uint32_t i = 0; i < (uint32_t)lengthof(proj_cache); i++)
+	const uint32_t cache_count = lengthof(proj_cache);
+	for (uint32_t i = 0; i < cache_count; i++)
 		if (proj_cache[i])
 			MemoryContextDelete(proj_cache[i]->PROJSRSCacheContext);
 }
