@@ -78,6 +78,7 @@ typedef struct rtpg_gdal_input {
 	VSILFILE *vsi_file;
 	GDALDatasetH dataset;
 	rt_raster raster;
+	bool external_file;
 } rtpg_gdal_input;
 
 static void
@@ -136,9 +137,14 @@ load_raster_from_gdal(uint8_t *data, int data_len, rtpg_gdal_input *input)
 				continue;
 
 			CSLDestroy(files);
-			elog(ERROR,
-			     "RASTER_fromGDALRaster: Input references an external file. "
-			     "Enable out-db rasters to permit that");
+			/*
+			 * Report this after the dataset is closed, outside PG_TRY: raising
+			 * the error from here makes the cleanup run in PG_CATCH, and the
+			 * resulting rethrow crashes MinGW-w64 ucrt64 backends
+			 * (STATUS_BAD_STACK).
+			 */
+			input->external_file = true;
+			return;
 		}
 		CSLDestroy(files);
 	}
@@ -183,6 +189,13 @@ RASTER_fromGDALRaster(PG_FUNCTION_ARGS)
 	}
 	PG_END_TRY();
 	rtpg_gdal_close_input(input->dataset, input->vsi_file);
+	if (input->external_file)
+	{
+		pfree(input);
+		elog(ERROR,
+		     "RASTER_fromGDALRaster: Input references an external file. "
+		     "Enable out-db rasters to permit that");
+	}
 	raster = input->raster;
 	pfree(input);
 

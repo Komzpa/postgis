@@ -16,7 +16,6 @@ jobs:
       matrix:
         include:
           - { icon: '🟨', sys: ucrt64  } # Experimental!
-          - { icon: '🟧', sys: clang64 } # Experimental!
     defaults:
       run:
         shell: msys2 {0}
