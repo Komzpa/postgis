@@ -100,6 +100,7 @@ load_raster_from_gdal(uint8_t *data, int data_len, rtpg_gdal_input *input)
 		input->dataset = rt_util_gdal_open("/vsimem/in.dat", GA_ReadOnly, 1);
 	else
 		input->dataset = rt_util_gdal_open_standalone("/vsimem/in.dat", GA_ReadOnly, 1);
+	fprintf(stderr, "CRUMB load: opened ds=%p\n", (void*)input->dataset); fflush(stderr);
 	if (!input->dataset)
 	{
 		elog(
@@ -183,7 +184,9 @@ RASTER_fromGDALRaster(PG_FUNCTION_ARGS)
 	}
 	PG_CATCH();
 	{
+		fprintf(stderr, "CRUMB catch: entered\n"); fflush(stderr);
 		rtpg_gdal_close_input(input->dataset, input->vsi_file);
+		fprintf(stderr, "CRUMB catch: closed\n"); fflush(stderr);
 		pfree(input);
 		PG_RE_THROW();
 	}

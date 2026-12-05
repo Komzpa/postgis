@@ -732,7 +732,9 @@ rt_util_gdal_open_impl(const char *fn, GDALAccess fn_access, int shared, int sta
 		}
 		allowed_drivers[allowed_count] = NULL;
 	}
+	fprintf(stderr, "CRUMB open: before GDALOpenEx standalone=%d\n", standalone); fflush(stderr);
 	GDALDatasetH dataset = GDALOpenEx(fn, open_flags, allowed_drivers, NULL, NULL);
+	fprintf(stderr, "CRUMB open: after GDALOpenEx ds=%p\n", (void*)dataset); fflush(stderr);
 	if (allowed_drivers)
 		rtdealloc(allowed_drivers);
 	return dataset;
