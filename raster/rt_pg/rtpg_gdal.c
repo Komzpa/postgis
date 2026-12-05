@@ -128,7 +128,9 @@ load_raster_from_gdal(uint8_t *data, int data_len, rtpg_gdal_input *input)
 	 */
 	if (!enable_outdb_rasters)
 	{
+		fprintf(stderr, "CRUMB drv=%s\n", GDALGetDriverShortName(GDALGetDatasetDriver(input->dataset))); fflush(stderr);
 		char **files = GDALGetFileList(input->dataset);
+		fprintf(stderr, "CRUMB filelist n=%d\n", CSLCount(files)); fflush(stderr);
 		int i;
 		int nfiles = CSLCount(files);
 
@@ -137,6 +139,7 @@ load_raster_from_gdal(uint8_t *data, int data_len, rtpg_gdal_input *input)
 			if (strcmp(files[i], "/vsimem/in.dat") == 0)
 				continue;
 
+			fprintf(stderr, "CRUMB external file %s\n", files[i]); fflush(stderr);
 			CSLDestroy(files);
 			/*
 			 * Report this after the dataset is closed, outside PG_TRY: raising
@@ -192,9 +195,11 @@ RASTER_fromGDALRaster(PG_FUNCTION_ARGS)
 	}
 	PG_END_TRY();
 	rtpg_gdal_close_input(input->dataset, input->vsi_file);
+	fprintf(stderr, "CRUMB after try ext=%d\n", (int)input->external_file); fflush(stderr);
 	if (input->external_file)
 	{
 		pfree(input);
+		fprintf(stderr, "CRUMB before elog\n"); fflush(stderr);
 		elog(ERROR,
 		     "RASTER_fromGDALRaster: Input references an external file. "
 		     "Enable out-db rasters to permit that");
